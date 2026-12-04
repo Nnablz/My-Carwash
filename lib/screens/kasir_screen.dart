@@ -230,7 +230,7 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: ClearWashTheme.cardDecoration(radius: 16),
+                    decoration: ClearWashTheme.cardDecoration(radius: 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -362,7 +362,7 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: ClearWashTheme.cardDecoration(radius: 16),
+                    decoration: ClearWashTheme.cardDecoration(radius: 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -476,12 +476,10 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: ClearWashTheme.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(99),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: ClearWashTheme.actionCobalt.withValues(
-                              alpha: 0.25,
-                            ),
-                            width: 0.8,
+                            color: ClearWashTheme.purpleSoftBorder,
+                            width: 1.0,
                           ),
                         ),
                         child: Text(
@@ -498,7 +496,7 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: ClearWashTheme.cardDecoration(radius: 16),
+                    decoration: ClearWashTheme.cardDecoration(radius: 10),
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -559,12 +557,12 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
               border: Border(
                 top: BorderSide(
                   color: ClearWashTheme.borderHairline,
-                  width: 0.8,
+                  width: 1.0,
                 ),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Color(0x0A0F172A),
+                  color: Color(0x0D32325D),
                   blurRadius: 16,
                   offset: Offset(0, -4),
                 ),
@@ -583,7 +581,7 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: ClearWashTheme.errorBg,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: ClearWashTheme.errorBorder),
                     ),
                     child: Row(
@@ -644,7 +642,7 @@ class _KasirScreenState extends ConsumerState<KasirScreen> {
                     backgroundColor: ClearWashTheme.actionCobalt,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: Row(
@@ -711,7 +709,7 @@ class _ClosedShiftBanner extends StatelessWidget {
       decoration: ClearWashTheme.cardDecoration(
         color: ClearWashTheme.waitingBg,
         borderColor: ClearWashTheme.waitingAccent.withValues(alpha: 0.4),
-        radius: 18,
+        radius: 10,
         elevated: false,
       ),
       child: Column(
@@ -751,7 +749,10 @@ class _ClosedShiftBanner extends StatelessWidget {
             onPressed: isLoading ? null : onReopen,
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              backgroundColor: ClearWashTheme.slateInk,
+              backgroundColor: ClearWashTheme.brandDark,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             icon: isLoading
                 ? const SizedBox(
@@ -787,8 +788,12 @@ class _SectionHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
           decoration: BoxDecoration(
-            color: ClearWashTheme.actionCobalt.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(7),
+            color: ClearWashTheme.surfaceSubtle,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: ClearWashTheme.purpleSoftBorder,
+              width: 1.0,
+            ),
           ),
           child: Text(
             number,
@@ -845,8 +850,8 @@ class _VehicleTypeCard extends StatelessWidget {
           borderColor: selected
               ? ClearWashTheme.actionCobalt
               : ClearWashTheme.borderHairline,
-          borderWidth: selected ? 1.6 : 0.8,
-          radius: 18,
+          borderWidth: selected ? 1.5 : 1.0,
+          radius: 10,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,7 +869,7 @@ class _VehicleTypeCard extends StatelessWidget {
                     color: selected
                         ? ClearWashTheme.actionCobalt
                         : ClearWashTheme.canvas,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     icon,
@@ -942,8 +947,8 @@ class _PackageOptionCard extends StatelessWidget {
           borderColor: selected
               ? ClearWashTheme.actionCobalt
               : ClearWashTheme.borderHairline,
-          borderWidth: selected ? 1.6 : 0.8,
-          radius: 16,
+          borderWidth: selected ? 1.5 : 1.0,
+          radius: 10,
         ),
         child: Row(
           children: [
@@ -995,7 +1000,11 @@ class _PackageOptionCard extends StatelessWidget {
                           color: selected
                               ? Colors.white
                               : ClearWashTheme.canvas,
-                          borderRadius: BorderRadius.circular(99),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: ClearWashTheme.borderHairline,
+                            width: 1.0,
+                          ),
                         ),
                         child: Text(
                           '±${package.estimatedMinutes} mnt',
@@ -1058,14 +1067,14 @@ class _PickupChip extends StatelessWidget {
       showCheckmark: false,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       labelPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      shape: const StadiumBorder(),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       selectedColor: ClearWashTheme.actionCobalt,
       backgroundColor: ClearWashTheme.canvas,
       side: BorderSide(
         color: selected
             ? ClearWashTheme.actionCobalt
             : ClearWashTheme.borderHairline,
-        width: 0.9,
+        width: 1.0,
       ),
       avatar: icon != null
           ? Icon(

@@ -107,10 +107,13 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                 height: 64,
                 decoration: BoxDecoration(
                   color: ClearWashTheme.readyBg,
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: ClearWashTheme.readyAccent.withValues(alpha: 0.35),
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: ClearWashTheme.readyAccent.withValues(alpha: 0.24),
+                      color: ClearWashTheme.readyAccent.withValues(alpha: 0.22),
                       blurRadius: 18,
                       offset: const Offset(0, 6),
                     ),
@@ -146,8 +149,11 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: ClearWashTheme.slateInk,
-                    borderRadius: BorderRadius.circular(99),
+                    color: ClearWashTheme.brandDark,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: ClearWashTheme.purpleLight.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Text(
                     'ANTRIAN #${extractQueueDigits(order.queueNumber) ?? order.queueNumber}',
@@ -168,7 +174,13 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                     color: isPaid
                         ? ClearWashTheme.readyBg
                         : ClearWashTheme.waitingBg,
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: (isPaid
+                              ? ClearWashTheme.readyAccent
+                              : ClearWashTheme.waitingAccent)
+                          .withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Text(
                     isPaid ? 'LUNAS' : 'BELUM BAYAR',
@@ -188,7 +200,7 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
               padding: const EdgeInsets.all(14),
               decoration: ClearWashTheme.cardDecoration(
                 color: ClearWashTheme.canvas,
-                radius: 16,
+                radius: 10,
                 elevated: false,
               ),
               child: Column(
@@ -294,7 +306,7 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                       side: const BorderSide(color: ClearWashTheme.borderSlate),
                       foregroundColor: ClearWashTheme.slateInk,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     icon: Icon(
@@ -332,7 +344,7 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                           ? ClearWashTheme.readyText
                           : ClearWashTheme.actionCobalt,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     icon: Icon(
@@ -371,12 +383,12 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                         vertical: 10,
                       ),
                       side: const BorderSide(
-                        color: ClearWashTheme.actionCobalt,
-                        width: 1.4,
+                        color: ClearWashTheme.purpleLight,
+                        width: 1.2,
                       ),
                       foregroundColor: ClearWashTheme.actionCobalt,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     icon: const Icon(Icons.list_alt_rounded, size: 18),
@@ -404,6 +416,9 @@ class _OrderReceiptSheetState extends State<_OrderReceiptSheet> {
                         vertical: 10,
                       ),
                       backgroundColor: ClearWashTheme.actionCobalt,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: const FittedBox(
                       fit: BoxFit.scaleDown,
@@ -467,7 +482,8 @@ class _ShiftReceiptSheetState extends State<_ShiftReceiptSheet> {
                   height: 46,
                   decoration: BoxDecoration(
                     color: ClearWashTheme.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: ClearWashTheme.purpleSoftBorder),
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
@@ -509,7 +525,13 @@ class _ShiftReceiptSheetState extends State<_ShiftReceiptSheet> {
                     color: isBalanced
                         ? ClearWashTheme.readyBg
                         : ClearWashTheme.errorBg,
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: (isBalanced
+                              ? ClearWashTheme.readyAccent
+                              : ClearWashTheme.errorRed)
+                          .withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Text(
                     isBalanced ? 'MATCH' : 'SELISIH',
@@ -529,7 +551,7 @@ class _ShiftReceiptSheetState extends State<_ShiftReceiptSheet> {
               padding: const EdgeInsets.all(14),
               decoration: ClearWashTheme.cardDecoration(
                 color: ClearWashTheme.canvas,
-                radius: 16,
+                radius: 10,
                 elevated: false,
               ),
               child: Column(
@@ -595,7 +617,7 @@ class _ShiftReceiptSheetState extends State<_ShiftReceiptSheet> {
                           ? ClearWashTheme.readyText
                           : ClearWashTheme.actionCobalt,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     icon: Icon(
@@ -614,7 +636,10 @@ class _ShiftReceiptSheetState extends State<_ShiftReceiptSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 52),
-                      backgroundColor: ClearWashTheme.slateInk,
+                      backgroundColor: ClearWashTheme.brandDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: const Text(
                       'Tutup',
@@ -702,8 +727,8 @@ class _ThermalPreviewBox extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: ClearWashTheme.canvas,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ClearWashTheme.borderHairline, width: 0.8),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ClearWashTheme.borderHairline, width: 1.0),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

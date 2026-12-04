@@ -234,7 +234,12 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                       tooltip: 'Kembali',
                       style: IconButton.styleFrom(
                         backgroundColor: ClearWashTheme.canvas,
-                        shape: const CircleBorder(),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          side: const BorderSide(
+                            color: ClearWashTheme.borderHairline,
+                          ),
+                        ),
                         minimumSize: const Size(40, 40),
                       ),
                       icon: const Icon(
@@ -370,7 +375,9 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
             return ChoiceChip(
               selected: selected,
               showCheckmark: false,
-              shape: const StadiumBorder(),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
               materialTapTargetSize: MaterialTapTargetSize.padded,
               labelPadding: const EdgeInsets.symmetric(
                 horizontal: 10,
@@ -382,7 +389,7 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                 color: selected
                     ? ClearWashTheme.actionCobalt
                     : ClearWashTheme.borderHairline,
-                width: 0.9,
+                width: 1.0,
               ),
               label: Text(
                 chip.label,
@@ -445,12 +452,12 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: isEnough ? ClearWashTheme.readyBg : ClearWashTheme.errorBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: isEnough
                   ? ClearWashTheme.readyAccent
                   : ClearWashTheme.errorBorder,
-              width: 1.3,
+              width: 1.0,
             ),
           ),
           child: Row(
@@ -508,6 +515,9 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
             backgroundColor: ClearWashTheme.actionCobalt,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           icon: isSubmitting
               ? const SizedBox(
@@ -549,7 +559,8 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
           padding: const EdgeInsets.all(16),
           decoration: ClearWashTheme.cardDecoration(
             color: ClearWashTheme.canvas,
-            radius: 18,
+            borderColor: ClearWashTheme.purpleSoftBorder,
+            radius: 10,
             elevated: false,
           ),
           child: Column(
@@ -607,8 +618,11 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: ClearWashTheme.borderHairline),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: ClearWashTheme.purpleLight,
+                    width: 1.2,
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -624,11 +638,11 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                           backgroundColor: Colors.white,
                           eyeStyle: const QrEyeStyle(
                             eyeShape: QrEyeShape.square,
-                            color: ClearWashTheme.slateInk,
+                            color: ClearWashTheme.brandDark,
                           ),
                           dataModuleStyle: const QrDataModuleStyle(
                             dataModuleShape: QrDataModuleShape.square,
-                            color: ClearWashTheme.slateInk,
+                            color: ClearWashTheme.brandDark,
                           ),
                         ),
                         Container(
@@ -681,7 +695,7 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                   color: hasProof
                       ? ClearWashTheme.readyBg
                       : ClearWashTheme.waitingBg,
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: hasProof
                         ? ClearWashTheme.readyAccent
@@ -728,12 +742,12 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
               side: const BorderSide(
-                color: ClearWashTheme.actionCobalt,
-                width: 1.5,
+                color: ClearWashTheme.purpleLight,
+                width: 1.2,
               ),
               foregroundColor: ClearWashTheme.actionCobalt,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
             icon: const Icon(Icons.camera_alt_rounded),
@@ -747,7 +761,7 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: ClearWashTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: ClearWashTheme.brightCobalt),
             ),
             child: Row(
@@ -811,6 +825,9 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
             backgroundColor: ClearWashTheme.actionCobalt,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           icon: isSubmitting
               ? const SizedBox(
@@ -851,7 +868,7 @@ class _OrderSummaryBanner extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: ClearWashTheme.cardDecoration(
         color: ClearWashTheme.canvas,
-        radius: 16,
+        radius: 10,
         elevated: false,
       ),
       child: Column(
@@ -953,11 +970,11 @@ class _PaymentMethodTile extends StatelessWidget {
           HapticFeedback.selectionClick();
           onTap();
         },
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
           constraints: const BoxConstraints(minHeight: 84),
           padding: const EdgeInsets.all(14),
-          decoration: ClearWashTheme.cardDecoration(radius: 16),
+          decoration: ClearWashTheme.cardDecoration(radius: 10),
           child: Row(
             children: [
               Container(
@@ -965,7 +982,8 @@ class _PaymentMethodTile extends StatelessWidget {
                 height: 50,
                 decoration: BoxDecoration(
                   color: iconBg,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: ClearWashTheme.borderHairline),
                 ),
                 child: Icon(icon, size: 26, color: iconColor),
               ),
@@ -996,7 +1014,10 @@ class _PaymentMethodTile extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: ClearWashTheme.surfaceSubtle,
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: ClearWashTheme.purpleSoftBorder,
+                            ),
                           ),
                           child: Text(
                             badge,
@@ -1046,7 +1067,7 @@ class _ModalErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: ClearWashTheme.errorBg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: ClearWashTheme.errorBorder),
       ),
       child: Row(

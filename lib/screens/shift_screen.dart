@@ -392,10 +392,10 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: ClearWashTheme.canvas,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: ClearWashTheme.borderHairline,
-                        width: 0.8,
+                        width: 1.0,
                       ),
                     ),
                     child: SingleChildScrollView(
@@ -551,7 +551,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                 // 5. Cash Drawer Physical Audit & Shift Close
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: ClearWashTheme.cardDecoration(radius: 18),
+                  decoration: ClearWashTheme.cardDecoration(radius: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -580,7 +580,10 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                         padding: const EdgeInsets.all(13),
                         decoration: BoxDecoration(
                           color: ClearWashTheme.canvas,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: ClearWashTheme.borderHairline,
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -685,12 +688,12 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                             side: const BorderSide(
-                              color: ClearWashTheme.actionCobalt,
-                              width: 1.4,
+                              color: ClearWashTheme.purpleLight,
+                              width: 1.2,
                             ),
                             foregroundColor: ClearWashTheme.actionCobalt,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                           ),
                           icon: _isSavingAudit
@@ -715,9 +718,9 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(54),
                             padding: const EdgeInsets.symmetric(horizontal: 14),
-                            backgroundColor: ClearWashTheme.slateInk,
+                            backgroundColor: ClearWashTheme.brandDark,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                           ),
                           icon: _isClosingShift
@@ -758,7 +761,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                             ),
                             foregroundColor: ClearWashTheme.slateInk,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                           ),
                           icon: const Icon(Icons.receipt_long_rounded),
@@ -775,7 +778,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                             minimumSize: const Size.fromHeight(54),
                             backgroundColor: ClearWashTheme.actionCobalt,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                           ),
                           icon: _isReopeningShift
@@ -821,7 +824,7 @@ class _OperatorContextBanner extends StatelessWidget {
     final isOpen = shift.isOpen;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: ClearWashTheme.cardDecoration(radius: 18),
+      decoration: ClearWashTheme.cardDecoration(radius: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -861,7 +864,13 @@ class _OperatorContextBanner extends StatelessWidget {
                   color: isOpen
                       ? ClearWashTheme.readyBg
                       : ClearWashTheme.waitingBg,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: (isOpen
+                            ? ClearWashTheme.readyAccent
+                            : ClearWashTheme.waitingAccent)
+                        .withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Text(
                   shift.status.label,
@@ -914,7 +923,8 @@ class _ContextChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: ClearWashTheme.canvas,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: ClearWashTheme.borderHairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -949,126 +959,155 @@ class _HeroRevenueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [ClearWashTheme.brightCobalt, Color(0xFF0055D4)],
+          colors: [
+            ClearWashTheme.brandDark,
+            Color(0xFF2E2B8C),
+            ClearWashTheme.actionCobalt,
+          ],
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: ClearWashTheme.actionCobalt.withValues(alpha: 0.28),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: ClearWashTheme.featuredShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Text(
-                'TOTAL PENDAPATAN SHIFT',
-                style: ClearWashTheme.sectionLabelStyle(
-                  fontSize: 11,
-                  color: Colors.white.withValues(alpha: 0.85),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 3,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    ClearWashTheme.rubyAccent,
+                    ClearWashTheme.magentaAccent,
+                  ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  '${report.cashCount + report.qrisCount} Lunas',
-                  style: ClearWashTheme.monoStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      Text(
+                        'TOTAL PENDAPATAN SHIFT',
+                        style: ClearWashTheme.sectionLabelStyle(
+                          fontSize: 11,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: ClearWashTheme.purpleLight.withValues(
+                              alpha: 0.35,
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          '${report.cashCount + report.qrisCount} Lunas',
+                          style: ClearWashTheme.monoStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              formatRupiah(report.totalRevenue),
-              style: ClearWashTheme.monoStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: -0.6,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _RevenueChannelCard(
-                  title: 'Tunai',
-                  amount: formatRupiah(report.cashRevenue),
-                  countLabel: '${report.cashCount} transaksi',
-                  icon: Icons.payments_rounded,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _RevenueChannelCard(
-                  title: 'QRIS',
-                  amount: formatRupiah(report.qrisRevenue),
-                  countLabel: '${report.qrisCount} transaksi',
-                  icon: Icons.qr_code_2_rounded,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: isExporting ? null : onExportCsv,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              backgroundColor: Colors.white,
-              foregroundColor: ClearWashTheme.actionCobalt,
-              disabledBackgroundColor: Colors.white.withValues(alpha: 0.75),
-              disabledForegroundColor: ClearWashTheme.actionCobalt,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            icon: isExporting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: ClearWashTheme.actionCobalt,
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatRupiah(report.totalRevenue),
+                      style: ClearWashTheme.monoStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: -0.6,
+                      ),
                     ),
-                  )
-                : const Icon(Icons.table_view_rounded, size: 20),
-            label: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                isExporting ? 'Mengekspor CSV...' : 'Export CSV / Excel',
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _RevenueChannelCard(
+                          title: 'Tunai',
+                          amount: formatRupiah(report.cashRevenue),
+                          countLabel: '${report.cashCount} transaksi',
+                          icon: Icons.payments_rounded,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _RevenueChannelCard(
+                          title: 'QRIS',
+                          amount: formatRupiah(report.qrisRevenue),
+                          countLabel: '${report.qrisCount} transaksi',
+                          icon: Icons.qr_code_2_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    onPressed: isExporting ? null : onExportCsv,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      backgroundColor: Colors.white,
+                      foregroundColor: ClearWashTheme.brandDark,
+                      disabledBackgroundColor: Colors.white.withValues(
+                        alpha: 0.75,
+                      ),
+                      disabledForegroundColor: ClearWashTheme.brandDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: isExporting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: ClearWashTheme.actionCobalt,
+                            ),
+                          )
+                        : const Icon(Icons.table_view_rounded, size: 20),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isExporting ? 'Mengekspor CSV...' : 'Export CSV / Excel',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1132,11 +1171,11 @@ class _RevenueChannelCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(14),
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.24),
-          width: 0.8,
+          color: Colors.white.withValues(alpha: 0.22),
+          width: 1.0,
         ),
       ),
       child: Column(
@@ -1193,7 +1232,7 @@ class _VehicleVolumeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: ClearWashTheme.cardDecoration(radius: 18),
+      decoration: ClearWashTheme.cardDecoration(radius: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1225,7 +1264,8 @@ class _VehicleVolumeCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: ClearWashTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: ClearWashTheme.purpleSoftBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -1298,7 +1338,8 @@ class _VehicleBreakdownBox extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: ClearWashTheme.canvas,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ClearWashTheme.borderHairline),
       ),
       child: Column(
         children: [
@@ -1354,7 +1395,7 @@ class _TierChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: ClearWashTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: ClearWashTheme.borderHairline),
       ),
       child: Row(
@@ -1390,7 +1431,7 @@ class _TopServicesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: ClearWashTheme.cardDecoration(radius: 18),
+      decoration: ClearWashTheme.cardDecoration(radius: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1450,10 +1491,10 @@ class _TopServicesCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
+                      borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: fraction,
-                        minHeight: 7,
+                        minHeight: 6,
                         backgroundColor: ClearWashTheme.canvas,
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           ClearWashTheme.actionCobalt,
@@ -1536,7 +1577,11 @@ class _VarianceBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: isMatch ? ClearWashTheme.readyBg : ClearWashTheme.errorBg,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: (isMatch ? ClearWashTheme.readyAccent : ClearWashTheme.errorRed)
+              .withValues(alpha: 0.4),
+        ),
       ),
       child: Text(
         label,

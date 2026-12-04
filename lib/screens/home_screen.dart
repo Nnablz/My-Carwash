@@ -44,9 +44,13 @@ class HomeScreen extends ConsumerWidget {
             height: 66,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
-            indicatorColor: ClearWashTheme.actionCobalt.withValues(alpha: 0.12),
+            indicatorColor: ClearWashTheme.surfaceSubtle,
             indicatorShape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(8),
+              side: const BorderSide(
+                color: ClearWashTheme.purpleSoftBorder,
+                width: 1.0,
+              ),
             ),
             labelTextStyle: WidgetStateProperty.resolveWith((states) {
               final selected = states.contains(WidgetState.selected);
