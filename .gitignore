@@ -69,3 +69,12 @@ lib/firebase/
 firestore.rules
 firestore.indexes.json
 FIRESTORE_SCHEMA.md
+
+# Local MCP / SQLite scratch DB
+sqlite_mcp_server.db
+
+# Android signing secrets
+key.properties
+**/key.properties
+*.jks
+*.keystore

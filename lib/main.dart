@@ -85,11 +85,8 @@ class ClearWashApp extends StatelessWidget {
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(
-              color: ClearWashTheme.borderHairline,
-              width: 0.8,
-            ),
+            borderRadius: BorderRadius.circular(10),
+            side: const BorderSide(color: ClearWashTheme.borderHairline),
           ),
         ),
         dialogTheme: DialogThemeData(
@@ -97,38 +94,33 @@ class ClearWashApp extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: ClearWashTheme.borderHairline),
           ),
         ),
         snackBarTheme: const SnackBarThemeData(
-          backgroundColor: ClearWashTheme.slateInk,
+          backgroundColor: ClearWashTheme.brandDark,
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFFF9F9FB),
+          fillColor: ClearWashTheme.surfaceCard,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
+            horizontal: 14,
+            vertical: 13,
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: ClearWashTheme.borderHairline,
-              width: 0.9,
-            ),
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: ClearWashTheme.borderHairline),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: ClearWashTheme.borderHairline,
-              width: 0.9,
-            ),
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: ClearWashTheme.borderHairline),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(8),
             borderSide: const BorderSide(
               color: ClearWashTheme.actionCobalt,
-              width: 1.6,
+              width: 1.5,
             ),
           ),
         ),
@@ -136,10 +128,10 @@ class ClearWashApp extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: ClearWashTheme.actionCobalt,
             foregroundColor: Colors.white,
-            minimumSize: const Size(0, 50),
+            minimumSize: const Size(0, 48),
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
         ),
@@ -147,18 +139,15 @@ class ClearWashApp extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             foregroundColor: ClearWashTheme.actionCobalt,
             minimumSize: const Size(0, 48),
-            side: const BorderSide(
-              color: ClearWashTheme.borderSlate,
-              width: 0.9,
-            ),
+            side: const BorderSide(color: ClearWashTheme.purpleLight),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
         ),
         dividerTheme: const DividerThemeData(
           color: ClearWashTheme.borderHairline,
-          thickness: 0.7,
+          thickness: 1,
           space: 1,
         ),
       ),

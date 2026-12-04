@@ -283,12 +283,12 @@ class AntrianScreen extends ConsumerWidget {
               border: Border(
                 top: BorderSide(
                   color: ClearWashTheme.borderHairline,
-                  width: 0.8,
+                  width: 1.0,
                 ),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Color(0x0A0F172A),
+                  color: Color(0x0D32325D),
                   blurRadius: 16,
                   offset: Offset(0, -4),
                 ),
@@ -301,10 +301,10 @@ class AntrianScreen extends ConsumerWidget {
               },
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
-                backgroundColor: ClearWashTheme.slateInk,
+                backgroundColor: ClearWashTheme.brandDark,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
               icon: const Icon(Icons.add_circle_outline_rounded, size: 22),
@@ -333,7 +333,15 @@ class _HeaderCounterStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: ClearWashTheme.cardDecoration(radius: 18),
+      decoration: BoxDecoration(
+        color: ClearWashTheme.brandDark,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: ClearWashTheme.purpleLight.withValues(alpha: 0.25),
+          width: 1.0,
+        ),
+        boxShadow: ClearWashTheme.featuredShadow,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -343,12 +351,15 @@ class _HeaderCounterStrip extends StatelessWidget {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: ClearWashTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(9),
+                  color: ClearWashTheme.actionCobalt.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: ClearWashTheme.purpleLight.withValues(alpha: 0.30),
+                  ),
                 ),
                 child: const Icon(
                   Icons.local_car_wash_rounded,
-                  color: ClearWashTheme.actionCobalt,
+                  color: ClearWashTheme.purpleLight,
                   size: 17,
                 ),
               ),
@@ -359,7 +370,7 @@ class _HeaderCounterStrip extends StatelessWidget {
                   style: ClearWashTheme.monoStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: ClearWashTheme.slateInk,
+                    color: Colors.white,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -367,15 +378,18 @@ class _HeaderCounterStrip extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: ClearWashTheme.readyBg,
-                  borderRadius: BorderRadius.circular(99),
+                  color: ClearWashTheme.readyAccent.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: ClearWashTheme.readyAccent.withValues(alpha: 0.55),
+                  ),
                 ),
                 child: const Text(
                   'LIVE QUEUE',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: ClearWashTheme.readyText,
+                    color: Colors.white,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -438,7 +452,8 @@ class _CounterPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: fg.withValues(alpha: 0.22)),
       ),
       child: Column(
         children: [
@@ -482,8 +497,9 @@ class _QueueFilterBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3.5),
       decoration: BoxDecoration(
-        color: const Color(0x1F767680),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFFE9EFF6),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ClearWashTheme.borderHairline),
       ),
       child: Row(
         children: QueueFilter.values
@@ -505,16 +521,11 @@ class _QueueFilterBar extends StatelessWidget {
                       color: selected
                           ? ClearWashTheme.surfaceCard
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(9),
-                      boxShadow: selected
-                          ? const [
-                              BoxShadow(
-                                color: Color(0x16000000),
-                                blurRadius: 6,
-                                offset: Offset(0, 2),
-                              ),
-                            ]
+                      borderRadius: BorderRadius.circular(6),
+                      border: selected
+                          ? Border.all(color: ClearWashTheme.borderHairline)
                           : null,
+                      boxShadow: selected ? ClearWashTheme.softShadow : null,
                     ),
                     child: Text(
                       filter.label,
@@ -522,9 +533,9 @@ class _QueueFilterBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                         color: selected
-                            ? ClearWashTheme.slateInk
+                            ? ClearWashTheme.actionCobalt
                             : ClearWashTheme.slateMuted,
                       ),
                     ),
@@ -598,7 +609,7 @@ class _MetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      decoration: ClearWashTheme.cardDecoration(radius: 16),
+      decoration: ClearWashTheme.cardDecoration(radius: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -609,7 +620,7 @@ class _MetricTile extends StatelessWidget {
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: ClearWashTheme.slateSubtleText,
+              color: ClearWashTheme.slateMuted,
             ),
           ),
           const SizedBox(height: 4),
@@ -680,7 +691,7 @@ class _WashBayStatusStrip extends StatelessWidget {
                 width: 156,
                 padding: const EdgeInsets.all(11),
                 decoration: ClearWashTheme.cardDecoration(
-                  radius: 16,
+                  radius: 10,
                   borderColor: borderColor.withValues(alpha: 0.45),
                   borderWidth: 1.0,
                 ),
@@ -716,7 +727,10 @@ class _WashBayStatusStrip extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: statusBg,
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: statusFg.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: Text(
                             bay.status.label,
@@ -811,8 +825,8 @@ class _QueueOrderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: ClearWashTheme.cardDecoration(
-        radius: 18,
-        borderColor: palette.accent.withValues(alpha: 0.3),
+        radius: 10,
+        borderColor: palette.accent.withValues(alpha: 0.35),
         borderWidth: 1.0,
       ),
       child: Column(
@@ -840,7 +854,10 @@ class _QueueOrderCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: palette.background,
-                      borderRadius: BorderRadius.circular(99),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: palette.accent.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Text(
                       order.status.label.toUpperCase(),
@@ -861,7 +878,7 @@ class _QueueOrderCard extends StatelessWidget {
                     style: ClearWashTheme.monoStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: ClearWashTheme.slateSubtleText,
+                      color: ClearWashTheme.slateMuted,
                     ),
                   ),
                 ],
@@ -920,7 +937,13 @@ class _QueueOrderCard extends StatelessWidget {
                       color: isPaid
                           ? ClearWashTheme.readyBg
                           : ClearWashTheme.waitingBg,
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: (isPaid
+                                ? ClearWashTheme.readyAccent
+                                : ClearWashTheme.waitingAccent)
+                            .withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Text(
                       '${order.paymentMethod.label} • ${isPaid ? 'Lunas' : 'Belum'}',
@@ -944,7 +967,8 @@ class _QueueOrderCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
             decoration: BoxDecoration(
               color: ClearWashTheme.canvas,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: ClearWashTheme.borderHairline),
             ),
             child: Row(
               children: [
@@ -997,6 +1021,9 @@ class _QueueOrderCard extends StatelessWidget {
                       minimumSize: const Size(0, 50),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       backgroundColor: ClearWashTheme.actionCobalt,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     icon: const Icon(Icons.play_arrow_rounded, size: 21),
                     label: const FittedBox(
@@ -1020,7 +1047,7 @@ class _QueueOrderCard extends StatelessWidget {
                     side: const BorderSide(color: ClearWashTheme.errorBorder),
                     foregroundColor: ClearWashTheme.errorRed,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: const Icon(Icons.close_rounded, size: 20),
@@ -1031,7 +1058,10 @@ class _QueueOrderCard extends StatelessWidget {
               onPressed: onMarkReady,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
-                backgroundColor: ClearWashTheme.washingAccent,
+                backgroundColor: ClearWashTheme.actionCobalt,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
               label: const Text(
@@ -1047,6 +1077,9 @@ class _QueueOrderCard extends StatelessWidget {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
                 backgroundColor: ClearWashTheme.readyAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               icon: const Icon(Icons.key_rounded, size: 20),
               label: const Text(
@@ -1202,7 +1235,7 @@ class _BayAssignmentSheetState extends ConsumerState<_BayAssignmentSheet> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: ClearWashTheme.waitingBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: ClearWashTheme.waitingAccent),
                   ),
                   child: Row(
@@ -1239,13 +1272,16 @@ class _BayAssignmentSheetState extends ConsumerState<_BayAssignmentSheet> {
                         horizontal: 10,
                         vertical: 5,
                       ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       selectedColor: ClearWashTheme.actionCobalt,
                       backgroundColor: ClearWashTheme.surfaceSubtle,
                       side: BorderSide(
                         color: selected
                             ? ClearWashTheme.actionCobalt
                             : ClearWashTheme.borderSlate,
-                        width: 1.4,
+                        width: 1.2,
                       ),
                       label: Text(
                         bay.name,
@@ -1282,13 +1318,16 @@ class _BayAssignmentSheetState extends ConsumerState<_BayAssignmentSheet> {
                       horizontal: 10,
                       vertical: 5,
                     ),
-                    selectedColor: ClearWashTheme.slateInk,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    selectedColor: ClearWashTheme.brandDark,
                     backgroundColor: ClearWashTheme.canvas,
                     side: BorderSide(
                       color: selected
-                          ? ClearWashTheme.slateInk
+                          ? ClearWashTheme.brandDark
                           : ClearWashTheme.borderSlate,
-                      width: 1.3,
+                      width: 1.2,
                     ),
                     avatar: Icon(
                       Icons.person_rounded,
@@ -1332,6 +1371,9 @@ class _BayAssignmentSheetState extends ConsumerState<_BayAssignmentSheet> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(54),
                   backgroundColor: ClearWashTheme.actionCobalt,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 icon: _isSubmitting
                     ? const SizedBox(
@@ -1374,20 +1416,21 @@ class _EmptyQueueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: ClearWashTheme.cardDecoration(radius: 18),
+      decoration: ClearWashTheme.cardDecoration(radius: 10),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: ClearWashTheme.canvas,
-              shape: BoxShape.circle,
+            decoration: BoxDecoration(
+              color: ClearWashTheme.surfaceSubtle,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: ClearWashTheme.purpleSoftBorder),
             ),
             child: const Icon(
               Icons.local_car_wash_outlined,
               size: 28,
-              color: ClearWashTheme.slateSubtleText,
+              color: ClearWashTheme.actionCobalt,
             ),
           ),
           const SizedBox(height: 12),
@@ -1438,7 +1481,7 @@ class _ErrorCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: ClearWashTheme.errorBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: ClearWashTheme.errorBorder),
       ),
       child: Text(

@@ -29,19 +29,13 @@ class LicensePlateBadge extends StatelessWidget {
         vertical: compact ? 5 : 8,
       ),
       decoration: BoxDecoration(
-        color: ClearWashTheme.slateInk,
-        borderRadius: BorderRadius.circular(10),
+        color: ClearWashTheme.brandDark,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.14),
-          width: 0.8,
+          color: ClearWashTheme.purpleLight.withValues(alpha: 0.35),
+          width: 1.0,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        boxShadow: ClearWashTheme.softShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -67,8 +61,8 @@ class LicensePlateBadge extends StatelessWidget {
                 vertical: compact ? 2 : 3,
               ),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
+                color: ClearWashTheme.actionCobalt.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -78,7 +72,7 @@ class LicensePlateBadge extends StatelessWidget {
                         ? Icons.directions_car_rounded
                         : Icons.two_wheeler_rounded,
                     size: compact ? 12 : 14,
-                    color: const Color(0xFF64D2FF),
+                    color: ClearWashTheme.purpleLight,
                   ),
                   const SizedBox(width: 4),
                   Text(

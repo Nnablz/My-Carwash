@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,8 +5,8 @@ import '../di/providers.dart';
 import '../models/shift_summary.dart';
 import '../theme/clearwash_theme.dart';
 
-/// Apple-inspired frosted translucent top app bar displaying active cashier,
-/// bay context, shift status, and Firestore vs local runtime status pill.
+/// Stripe-inspired crisp top app bar displaying active cashier,
+/// bay context, shift status, and Firestore vs local runtime status badge.
 class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const ClearWashAppBar({super.key});
 
@@ -30,20 +28,18 @@ class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
     final shiftLabel = shift?.shiftLabel ?? 'Menghubungkan terminal...';
     final isClosed = shift?.status == ShiftStatus.closed;
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          decoration: BoxDecoration(
-            color: ClearWashTheme.surfaceCard.withValues(alpha: 0.90),
-            border: const Border(
-              bottom: BorderSide(
-                color: ClearWashTheme.borderHairline,
-                width: 0.8,
-              ),
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        color: ClearWashTheme.surfaceCard,
+        border: const Border(
+          bottom: BorderSide(
+            color: ClearWashTheme.borderHairline,
+            width: 1.0,
           ),
-          child: AppBar(
+        ),
+        boxShadow: ClearWashTheme.softShadow,
+      ),
+      child: AppBar(
             toolbarHeight: 68,
             automaticallyImplyLeading: false,
             backgroundColor: Colors.transparent,
@@ -67,9 +63,9 @@ class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: ClearWashTheme.slateInk,
-                                letterSpacing: -0.3,
+                                letterSpacing: -0.25,
                               ),
                             ),
                           ),
@@ -82,10 +78,10 @@ class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: ClearWashTheme.canvas,
-                                borderRadius: BorderRadius.circular(99),
+                                borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
                                   color: ClearWashTheme.borderHairline,
-                                  width: 0.8,
+                                  width: 1.0,
                                 ),
                               ),
                               child: Text(
@@ -126,7 +122,7 @@ class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                 fontWeight: FontWeight.w500,
                                 color: isClosed
                                     ? ClearWashTheme.waitingText
-                                    : ClearWashTheme.slateSubtleText,
+                                    : ClearWashTheme.slateMuted,
                               ),
                             ),
                           ),
@@ -142,8 +138,6 @@ class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 ),
               ],
             ),
-          ),
-        ),
       ),
     );
   }
@@ -161,24 +155,16 @@ class _CashierAvatar extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(8),
         gradient: isShiftOpen
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [ClearWashTheme.brightCobalt, Color(0xFF0055D4)],
+                colors: [ClearWashTheme.actionCobalt, ClearWashTheme.brandDark],
               )
             : null,
-        color: isShiftOpen ? null : ClearWashTheme.slateSubtleText,
-        boxShadow: isShiftOpen
-            ? [
-                BoxShadow(
-                  color: ClearWashTheme.actionCobalt.withValues(alpha: 0.22),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : null,
+        color: isShiftOpen ? null : ClearWashTheme.slateMuted,
+        boxShadow: isShiftOpen ? ClearWashTheme.softShadow : null,
       ),
       alignment: Alignment.center,
       child: Text(
@@ -219,11 +205,11 @@ class _DataModeChip extends StatelessWidget {
     final modeLabel = isFirebaseReady ? 'FIRESTORE' : 'LOCAL';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: borderColor, width: 0.8),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: borderColor, width: 1.0),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

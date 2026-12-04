@@ -2,62 +2,86 @@ import 'package:flutter/material.dart';
 
 import '../models/carwash_order.dart';
 
-/// Apple-inspired clean light POS design tokens, shadows, and typography helpers.
+/// InspoAI Stripe-inspired fintech design tokens, chromatic shadows, and typography helpers.
 abstract final class ClearWashTheme {
-  // Core Surface & Ink Tokens (60% Grouped Canvas / 30% Label Ink / 10% System Blue)
-  static const Color canvas = Color(0xFFF2F2F7);
+  // Core Surface & Ink Tokens (Stripe Financial Palette)
+  static const Color canvas = Color(0xFFF6F9FC);
   static const Color surfaceCard = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFEAF4FF);
-  static const Color slateInk = Color(0xFF1C1C1E);
-  static const Color slateSecondary = Color(0xFF3A3A3C);
-  static const Color slateMuted = Color(0xFF636366);
-  static const Color slateSubtleText = Color(0xFF8E8E93);
-  static const Color actionCobalt = Color(0xFF007AFF);
-  static const Color brightCobalt = Color(0xFF0A84FF);
-  static const Color borderSlate = Color(0xFFD1D1D6);
-  static const Color borderHairline = Color(0xFFE5E5EA);
+  static const Color surfaceSubtle = Color(0xFFF4F5FF);
+  static const Color slateInk = Color(0xFF061B31);
+  static const Color slateSecondary = Color(0xFF273951);
+  static const Color slateMuted = Color(0xFF64748D);
+  static const Color slateSubtleText = Color(0xFF64748D);
+  static const Color actionCobalt = Color(0xFF533AFD);
+  static const Color brightCobalt = Color(0xFF4434D4);
+  static const Color brandDark = Color(0xFF1C1E54);
+  static const Color darkNavy = Color(0xFF0D253D);
+  static const Color purpleLight = Color(0xFFB9B9F9);
+  static const Color purpleSoftBorder = Color(0xFFD6D9FC);
+  static const Color rubyAccent = Color(0xFFEA2261);
+  static const Color magentaAccent = Color(0xFFF96BEE);
+  static const Color borderSlate = Color(0xFFD4DEE9);
+  static const Color borderHairline = Color(0xFFE5EDF5);
 
-  // Operational Status Tokens (Apple System Semantics)
-  static const Color waitingBg = Color(0xFFFFF4E5);
-  static const Color waitingAccent = Color(0xFFFF9500);
-  static const Color waitingText = Color(0xFFB25E00);
+  // Operational Status Tokens (Stripe Semantic Palette)
+  static const Color waitingBg = Color(0xFFFEF8EE);
+  static const Color waitingAccent = Color(0xFFD99438);
+  static const Color waitingText = Color(0xFF9B6829);
 
-  static const Color washingBg = Color(0xFFEAF4FF);
-  static const Color washingAccent = Color(0xFF007AFF);
-  static const Color washingText = Color(0xFF0055B3);
+  static const Color washingBg = Color(0xFFEEF0FF);
+  static const Color washingAccent = Color(0xFF533AFD);
+  static const Color washingText = Color(0xFF2E2B8C);
 
-  static const Color readyBg = Color(0xFFEAF9EF);
-  static const Color readyAccent = Color(0xFF34C759);
-  static const Color readyText = Color(0xFF1D7F38);
+  static const Color readyBg = Color(0xFFE7F8ED);
+  static const Color readyAccent = Color(0xFF15BE53);
+  static const Color readyText = Color(0xFF108C3D);
 
-  static const Color errorRed = Color(0xFFFF3B30);
-  static const Color errorBg = Color(0xFFFFECEB);
-  static const Color errorBorder = Color(0xFFFFB4AF);
+  static const Color errorRed = Color(0xFFEA2261);
+  static const Color errorBg = Color(0xFFFEEBF1);
+  static const Color errorBorder = Color(0xFFF7B4CA);
 
-  // Lean Ponytail motion defaults
+  // Motion defaults
   static const Duration motionDuration = Duration(milliseconds: 180);
   static const Curve motionCurve = Curves.easeOutCubic;
 
-  /// Soft Apple-style ambient shadow tinted slightly toward neutral slate.
+  /// Stripe multi-layer blue-tinted chromatic card shadow (Standard Level 2).
   static List<BoxShadow> get softShadow => const [
     BoxShadow(
-      color: Color(0x0A0F172A),
-      blurRadius: 16,
-      offset: Offset(0, 4),
+      color: Color(0x1632325D),
+      blurRadius: 18,
+      spreadRadius: -4,
+      offset: Offset(0, 8),
     ),
     BoxShadow(
-      color: Color(0x050F172A),
-      blurRadius: 4,
-      offset: Offset(0, 1),
+      color: Color(0x0D000000),
+      blurRadius: 8,
+      spreadRadius: -2,
+      offset: Offset(0, 4),
     ),
   ];
 
-  /// Shared grouped card decoration following 8pt grid & subtle hairline elevation.
+  /// Deep indigo-tinted multi-layer elevation for hero & dark cards (Level 3).
+  static List<BoxShadow> get featuredShadow => const [
+    BoxShadow(
+      color: Color(0x3332325D),
+      blurRadius: 28,
+      spreadRadius: -8,
+      offset: Offset(0, 14),
+    ),
+    BoxShadow(
+      color: Color(0x16000000),
+      blurRadius: 12,
+      spreadRadius: -4,
+      offset: Offset(0, 6),
+    ),
+  ];
+
+  /// Shared Stripe-style container with crisp hairline border and blue-tinted lift.
   static BoxDecoration cardDecoration({
     Color color = surfaceCard,
     Color? borderColor,
-    double borderWidth = 0.8,
-    double radius = 16,
+    double borderWidth = 1.0,
+    double radius = 10,
     bool elevated = true,
   }) {
     return BoxDecoration(
@@ -71,32 +95,32 @@ abstract final class ClearWashTheme {
     );
   }
 
-  /// Shared Cupertino bottom sheet surface decoration.
+  /// Fintech bottom sheet surface decoration.
   static BoxDecoration sheetDecoration() => const BoxDecoration(
     color: surfaceCard,
-    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
   );
 
-  /// Standard iOS sheet grabber handle shared across modal sheets.
+  /// Subtle centered handle shared across modal sheets.
   static Widget sheetGrabber() {
     return Center(
       child: Container(
         width: 36,
-        height: 5,
+        height: 4,
         decoration: BoxDecoration(
           color: borderSlate,
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.circular(4),
         ),
       ),
     );
   }
 
-  /// Tabular numeric typography (proportional SF-style by default, monospace when [fixedWidth]).
+  /// Tabular numerals (`tnum`) for prices/timers; fixed-width monospace for 58mm thermal/CSV.
   static TextStyle monoStyle({
     double fontSize = 14,
-    FontWeight fontWeight = FontWeight.w700,
+    FontWeight fontWeight = FontWeight.w600,
     Color color = slateInk,
-    double? letterSpacing,
+    double? letterSpacing = -0.2,
     double? height,
     bool fixedWidth = false,
   }) {
@@ -111,12 +135,12 @@ abstract final class ClearWashTheme {
     );
   }
 
-  /// Crisp Apple-style section headline typography.
+  /// Measured Stripe-style headline typography in Deep Navy with tight negative tracking.
   static TextStyle headingStyle({
     double fontSize = 15,
-    FontWeight fontWeight = FontWeight.w700,
+    FontWeight fontWeight = FontWeight.w600,
     Color color = slateInk,
-    double letterSpacing = -0.3,
+    double letterSpacing = -0.35,
   }) {
     return TextStyle(
       fontSize: fontSize,
@@ -126,12 +150,12 @@ abstract final class ClearWashTheme {
     );
   }
 
-  /// Clean uppercase micro-label for grouped section headers and tags.
+  /// Crisp technical micro-label for section tags and metadata.
   static TextStyle sectionLabelStyle({
     double fontSize = 11.5,
     FontWeight fontWeight = FontWeight.w600,
     Color color = slateMuted,
-    double letterSpacing = 0.5,
+    double letterSpacing = 0.4,
   }) {
     return TextStyle(
       fontSize: fontSize,
