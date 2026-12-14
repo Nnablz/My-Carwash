@@ -7,6 +7,7 @@ import '../models/carwash_order.dart';
 import '../models/shift_summary.dart';
 import '../services/export_service.dart';
 import '../theme/clearwash_theme.dart';
+import '../widgets/onboarding_sheets.dart';
 import '../widgets/receipt_modal.dart';
 
 /// Tab 3 — Shift summary, revenue & volume analytics, cash drawer audit, and
@@ -529,7 +530,12 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // 1. Operator Context Banner
-                _OperatorContextBanner(shift: shift),
+                _OperatorContextBanner(
+                  shift: shift,
+                  onEditProfile: shift.isOpen
+                      ? () => showCashierSetupModal(context, ref)
+                      : null,
+                ),
                 const SizedBox(height: 14),
 
                 // 2. Hero Revenue Card & Export Action
@@ -815,9 +821,13 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
 }
 
 class _OperatorContextBanner extends StatelessWidget {
-  const _OperatorContextBanner({required this.shift});
+  const _OperatorContextBanner({
+    required this.shift,
+    this.onEditProfile,
+  });
 
   final ShiftSession shift;
+  final VoidCallback? onEditProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -855,6 +865,22 @@ class _OperatorContextBanner extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onEditProfile != null) ...[
+                TextButton.icon(
+                  onPressed: onEditProfile,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 34),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    foregroundColor: ClearWashTheme.actionCobalt,
+                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 15),
+                  label: const Text(
+                    'Atur Kasir',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,

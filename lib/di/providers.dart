@@ -28,6 +28,9 @@ final appEnvironmentProvider = Provider<AppEnvironment>(
 /// Whether Firebase initialized successfully with live credentials.
 final isFirebaseReadyProvider = Provider<bool>((ref) => false);
 
+/// Whether the interactive POS tutorial should auto-open on initial launch.
+final showInitialTutorialProvider = Provider<bool>((ref) => true);
+
 /// Singleton [FirebaseAuth] instance provided via Riverpod DI.
 final firebaseAuthProvider = Provider<FirebaseAuth>(
   (ref) => FirebaseAuth.instance,

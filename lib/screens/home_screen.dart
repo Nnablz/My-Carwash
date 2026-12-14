@@ -5,16 +5,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../di/providers.dart';
 import '../theme/clearwash_theme.dart';
 import '../widgets/clearwash_app_bar.dart';
+import '../widgets/onboarding_sheets.dart';
 import 'antrian_screen.dart';
 import 'kasir_screen.dart';
 import 'shift_screen.dart';
 
-/// Root 3-tab ClearWash POS shell housing Kasir, Antrian, and Shift tabs.
-class HomeScreen extends ConsumerWidget {
+/// Root 3-tab TelU Carwash POS shell housing Kasir, Antrian, and Shift tabs.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _initialTutorialShown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(const AssetImage('assets/images/telu_carwash_logo.png'), context);
+    if (!_initialTutorialShown && ref.read(showInitialTutorialProvider)) {
+      _initialTutorialShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showTutorialModal(context, ref);
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final activeTab = ref.watch(activeTabIndexProvider);
     final stats = ref.watch(queueStatsProvider);
 

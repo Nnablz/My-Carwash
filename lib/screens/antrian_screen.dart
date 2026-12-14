@@ -7,6 +7,7 @@ import '../models/carwash_order.dart';
 import '../models/wash_bay.dart';
 import '../theme/clearwash_theme.dart';
 import '../widgets/license_plate_badge.dart';
+import '../widgets/onboarding_sheets.dart';
 
 /// Tab 2 — Live carwash operational queue, bay allocation, and status pipeline.
 class AntrianScreen extends ConsumerWidget {
@@ -239,6 +240,11 @@ class AntrianScreen extends ConsumerWidget {
                         sliver: SliverToBoxAdapter(
                           child: _EmptyQueueCard(
                             filter: activeFilter,
+                            onGoToKasir: () => ref
+                                .read(activeTabIndexProvider.notifier)
+                                .goToKasir(),
+                            onOpenTutorial: () =>
+                                showTutorialModal(context, ref),
                             onResetFilter: activeFilter == QueueFilter.all
                                 ? null
                                 : () => ref
@@ -1406,16 +1412,21 @@ class _BayAssignmentSheetState extends ConsumerState<_BayAssignmentSheet> {
 class _EmptyQueueCard extends StatelessWidget {
   const _EmptyQueueCard({
     required this.filter,
+    required this.onGoToKasir,
+    required this.onOpenTutorial,
     this.onResetFilter,
   });
 
   final QueueFilter filter;
+  final VoidCallback onGoToKasir;
+  final VoidCallback onOpenTutorial;
   final VoidCallback? onResetFilter;
 
   @override
   Widget build(BuildContext context) {
+    final isBlankQueue = filter == QueueFilter.all;
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: ClearWashTheme.cardDecoration(radius: 10),
       child: Column(
         children: [
@@ -1435,26 +1446,56 @@ class _EmptyQueueCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            filter == QueueFilter.all
-                ? 'Belum ada kendaraan aktif di antrian'
+            isBlankQueue
+                ? 'Antrian Masih Kosong'
                 : 'Tidak ada kendaraan dengan status ${filter.label}',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
               color: ClearWashTheme.slateInk,
             ),
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Tambahkan kendaraan baru dari tab Kasir untuk mulai mencuci.',
+          const SizedBox(height: 6),
+          Text(
+            isBlankQueue
+                ? 'Tambahkan kendaraan pertama dari tab Kasir. Pesanan lunas otomatis masuk ke sini dan siap dialokasikan ke Bay.'
+                : 'Coba ubah filter ke Semua atau daftarkan unit baru dari tab Kasir.',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12.5,
               color: ClearWashTheme.slateMuted,
+              height: 1.4,
             ),
           ),
-          if (onResetFilter != null) ...[
+          if (isBlankQueue) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: onGoToKasir,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Buka Kasir'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onOpenTutorial,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    icon: const Icon(Icons.help_outline_rounded, size: 17),
+                    label: const Text('Panduan'),
+                  ),
+                ),
+              ],
+            ),
+          ] else if (onResetFilter != null) ...[
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: onResetFilter,
