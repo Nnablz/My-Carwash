@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:protein/di/providers.dart';
 import 'package:protein/main.dart';
 import 'package:protein/services/export_service.dart';
+import 'package:protein/services/qris_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:zxing2/qrcode.dart';
 
 Directory _createTempExportDir() {
   final baseTmp = Directory(r'd:\code\Protein\build\.tmp');
@@ -26,6 +29,7 @@ Directory _createTempExportDir() {
 Future<void> _pumpApp(
   WidgetTester tester, {
   bool showInitialTutorial = false,
+  QrImagePicker? qrisPicker,
 }) async {
   tester.view.physicalSize = const Size(412, 915);
   tester.view.devicePixelRatio = 1.0;
@@ -38,6 +42,8 @@ Future<void> _pumpApp(
       overrides: [
         isFirebaseReadyProvider.overrideWithValue(false),
         showInitialTutorialProvider.overrideWithValue(showInitialTutorial),
+        if (qrisPicker != null)
+          qrisImagePickerProvider.overrideWithValue(qrisPicker),
         exportServiceProvider.overrideWithValue(
           CsvExportService(directoryResolver: () async => exportDir.path),
         ),
@@ -46,6 +52,33 @@ Future<void> _pumpApp(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+Uint8List _encodeTestQrPng(String payload) {
+  final qrCode = Encoder.encode(payload, ErrorCorrectionLevel.m);
+  final matrix = qrCode.matrix!;
+  const moduleSize = 6;
+  const quiet = 4;
+  final size = (matrix.width + quiet * 2) * moduleSize;
+  final canvas = img.Image(width: size, height: size);
+  img.fill(canvas, color: img.ColorRgb8(255, 255, 255));
+  for (var my = 0; my < matrix.height; my++) {
+    for (var mx = 0; mx < matrix.width; mx++) {
+      if (matrix.get(mx, my) == 1) {
+        final px = (mx + quiet) * moduleSize;
+        final py = (my + quiet) * moduleSize;
+        img.fillRect(
+          canvas,
+          x1: px,
+          y1: py,
+          x2: px + moduleSize - 1,
+          y2: py + moduleSize - 1,
+          color: img.ColorRgb8(6, 27, 49),
+        );
+      }
+    }
+  }
+  return Uint8List.fromList(img.encodePng(canvas));
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
@@ -594,6 +627,60 @@ void main() {
           tester.widget<ButtonStyleButton>(checkoutButton).onPressed,
           isNotNull,
         );
+      },
+    );
+
+    testWidgets(
+      'Settings QR digitization flow: picks static QRIS PNG from gallery, converts to dynamic QRIS, and applies to checkout',
+      (WidgetTester tester) async {
+        final ownerStaticQr = QrisService.buildDefaultQrisPayload(
+          amount: 0,
+          nmid: 'ID2026998877665',
+          reference: 'OUTLET01',
+          merchantName: 'WARUNG CUCI MANTAP',
+          city: 'BANDUNG',
+        );
+        final pickedBytes = _encodeTestQrPng(ownerStaticQr);
+
+        await _pumpApp(
+          tester,
+          qrisPicker: (_) async => PickedQrImage(
+            bytes: pickedBytes,
+            fileName: 'qris_warung.png',
+          ),
+        );
+
+        // Open Settings from the top AppBar gear button
+        await _tapVisible(tester, find.byTooltip('Pengaturan Outlet & QRIS'));
+        expect(find.text('Pengaturan TelU Carwash'), findsOneWidget);
+        expect(find.text('BAWAAN APLIKASI'), findsOneWidget);
+
+        // Pick owner's existing QR from Gallery -> decodes to Dynamic QRIS
+        await _tapVisible(tester, find.text('Pilih dari Galeri'));
+        expect(find.text('QRIS DINAMIS'), findsOneWidget);
+        expect(find.text('WARUNG CUCI MANTAP'), findsOneWidget);
+        expect(find.text('NMID: ID2026998877665'), findsOneWidget);
+        expect(find.text('Sumber: qris_warung.png'), findsOneWidget);
+        expect(find.text('Nominal Tagihan Otomatis'), findsOneWidget);
+
+        // Close Settings sheet
+        await _tapVisible(tester, find.byTooltip('Tutup'));
+        expect(find.text('Pengaturan TelU Carwash'), findsNothing);
+
+        // Checkout using QRIS and verify digitized merchant QRIS appears live
+        final plateField = find.byType(TextField).first;
+        await tester.ensureVisible(plateField);
+        await tester.enterText(plateField, 'B1234QRS');
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Pilih Metode Pembayaran'));
+        await tester.pumpAndSettle();
+        await _tapVisible(tester, find.text('QRIS'));
+
+        expect(find.text('WARUNG CUCI MANTAP'), findsOneWidget);
+        expect(find.text('NMID: ID2026998877665'), findsOneWidget);
+        expect(find.text('QRIS DINAMIS'), findsOneWidget);
+        expect(find.byType(QrImageView), findsOneWidget);
       },
     );
   });

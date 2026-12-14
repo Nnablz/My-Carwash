@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:protein/di/providers.dart';
 import 'package:protein/firebase/firebase_options.dart';
 import 'package:protein/models/carwash_order.dart';
+import 'package:protein/models/qris_config.dart';
 import 'package:protein/models/shift_summary.dart';
 import 'package:protein/models/wash_bay.dart';
 import 'package:protein/repositories/carwash_repository.dart';
@@ -552,6 +553,27 @@ void main() {
       expect(report.totalVehicles, 0);
       expect(report.expectedCashInDrawer, 200000);
       expect(report.isCashBalanced, isTrue);
+    });
+
+    test('qrisConfigProvider streams outlet QrisConfig updates', () async {
+      final container = createTestContainer();
+      container.listen(qrisConfigProvider, (_, _) {}, fireImmediately: true);
+      final initial = await container.read(qrisConfigProvider.future);
+      expect(initial.mode, QrisSourceMode.defaultGenerated);
+
+      await container.read(carwashRepositoryProvider).saveQrisConfig(
+        const QrisConfig(
+          mode: QrisSourceMode.emvcoDynamic,
+          merchantName: 'TELU OUTLET QR',
+          nmid: 'ID111222333',
+          rawPayload: '0002010102115802ID5913TELU OUTLET QR6304ABCD',
+        ),
+      );
+      await flushStreams();
+      expect(
+        container.read(qrisConfigProvider).value?.merchantName,
+        'TELU OUTLET QR',
+      );
     });
   });
 }

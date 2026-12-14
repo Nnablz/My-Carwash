@@ -1,18 +1,23 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:protein/firebase/firebase_options.dart';
 import 'package:protein/models/carwash_order.dart';
+import 'package:protein/models/qris_config.dart';
 import 'package:protein/models/shift_summary.dart';
 import 'package:protein/models/vehicle_catalog.dart';
 import 'package:protein/models/wash_bay.dart';
 import 'package:protein/repositories/carwash_repository.dart';
 import 'package:protein/repositories/catalog_repository.dart';
 import 'package:protein/services/export_service.dart';
+import 'package:protein/services/qris_service.dart';
 import 'package:protein/services/receipt_service.dart';
 import 'package:protein/widgets/payment_modal.dart';
+import 'package:zxing2/qrcode.dart';
 
 void main() {
   group('Formatting and parsing helpers', () {
@@ -1494,6 +1499,140 @@ void main() {
         reference: '123456789012345678901234567890',
       );
       expect(longRefPayload, contains('01251234567890123456789012345'));
+    });
+  });
+
+  group('QrisConfig & QrisService digitization', () {
+    Uint8List renderQrPng(String payload, {int moduleSize = 6, int quietZone = 4}) {
+      final qrCode = Encoder.encode(payload, ErrorCorrectionLevel.m);
+      final matrix = qrCode.matrix!;
+      final size = (matrix.width + quietZone * 2) * moduleSize;
+      final canvas = img.Image(width: size, height: size);
+      img.fill(canvas, color: img.ColorRgb8(255, 255, 255));
+      for (var my = 0; my < matrix.height; my++) {
+        for (var mx = 0; mx < matrix.width; mx++) {
+          if (matrix.get(mx, my) == 1) {
+            final px = (mx + quietZone) * moduleSize;
+            final py = (my + quietZone) * moduleSize;
+            img.fillRect(
+              canvas,
+              x1: px,
+              y1: py,
+              x2: px + moduleSize - 1,
+              y2: py + moduleSize - 1,
+              color: img.ColorRgb8(6, 27, 49),
+            );
+          }
+        }
+      }
+      return Uint8List.fromList(img.encodePng(canvas));
+    }
+
+    test('QrisConfig Firestore roundtrip & base64 image helper preserve values', () {
+      final updatedAt = DateTime(2026, 12, 14, 15, 30);
+      final encoded = QrisConfig.encodeFallbackImageBytes(
+        Uint8List.fromList([1, 2, 3, 4]),
+      );
+      final cfg = QrisConfig(
+        mode: QrisSourceMode.emvcoDynamic,
+        rawPayload: '0002010102115802ID5912TELU CARWASH6304ABCD',
+        merchantName: 'TELU CARWASH',
+        merchantCity: 'BANDUNG',
+        nmid: 'ID2026998877665',
+        embedOrderAmount: true,
+        fallbackImageBase64: encoded,
+        sourceFileName: 'sticker.png',
+        updatedAt: updatedAt,
+      );
+
+      final restored = QrisConfig.fromFirestore(cfg.toFirestore());
+      expect(restored, equals(cfg));
+      expect(restored.decodeFallbackImageBytes(), [1, 2, 3, 4]);
+      expect(QrisConfig.fromFirestore(null), const QrisConfig.defaultConfig());
+    });
+
+    test('digitizeImageBytes decodes real static QRIS PNG into dynamic amount-embedded QRIS', () {
+      const qrisService = QrisService();
+      final staticMerchantQris = QrisService.buildDefaultQrisPayload(
+        amount: 0,
+        nmid: 'ID2026998877665',
+        reference: 'COUNTER01',
+        merchantName: 'TELU CARWASH BANDUNG',
+        city: 'BANDUNG',
+      );
+      expect(staticMerchantQris, startsWith('000201010211'));
+      expect(staticMerchantQris, isNot(contains('5405')));
+
+      final pngBytes = renderQrPng(staticMerchantQris);
+      final result = qrisService.digitizeImageBytes(
+        pngBytes,
+        fileName: 'kasir_qris.png',
+      );
+
+      expect(result.decodedFromQr, isTrue);
+      expect(result.config.mode, QrisSourceMode.emvcoDynamic);
+      expect(result.config.merchantName, 'TELU CARWASH BANDUNG');
+      expect(result.config.merchantCity, 'BANDUNG');
+      expect(result.config.nmid, 'ID2026998877665');
+      expect(result.config.sourceFileName, 'kasir_qris.png');
+
+      final checkoutQr = qrisService.resolveCheckoutQrData(
+        result.config,
+        amount: 75000,
+        reference: 'CW-001',
+      );
+      expect(checkoutQr, isNotNull);
+      expect(checkoutQr!, startsWith('000201010212'));
+      expect(checkoutQr, contains('540575000'));
+      final crcBody = checkoutQr.substring(0, checkoutQr.length - 4);
+      expect(
+        checkoutQr.substring(checkoutQr.length - 4),
+        QrisService.computeCrc16Ccitt(crcBody),
+      );
+    });
+
+    test('digitizeImageBytes falls back to compressed digital image when no QR found', () {
+      const qrisService = QrisService();
+      final blankImg = img.Image(width: 240, height: 240);
+      img.fill(blankImg, color: img.ColorRgb8(245, 245, 245));
+      final pngBytes = Uint8List.fromList(img.encodePng(blankImg));
+
+      final result = qrisService.digitizeImageBytes(
+        pngBytes,
+        fileName: 'no_qr_photo.jpg',
+      );
+
+      expect(result.decodedFromQr, isFalse);
+      expect(result.config.mode, QrisSourceMode.uploadedImage);
+      expect(result.config.decodeFallbackImageBytes(), isNotNull);
+      expect(
+        qrisService.resolveCheckoutQrData(
+          result.config,
+          amount: 50000,
+          reference: 'CW-001',
+        ),
+        isNull,
+      );
+    });
+
+    test('InMemoryCarwashRepository streams and saves QrisConfig', () async {
+      final repo = InMemoryCarwashRepository();
+      addTearDown(repo.dispose);
+
+      final initial = await repo.watchQrisConfig().first;
+      expect(initial.mode, QrisSourceMode.defaultGenerated);
+
+      const nextConfig = QrisConfig(
+        mode: QrisSourceMode.emvcoDynamic,
+        rawPayload: '0002010102115802ID5912TELU CARWASH63041234',
+        merchantName: 'TELU CARWASH',
+        nmid: 'ID999888777',
+      );
+      await repo.saveQrisConfig(nextConfig);
+      final updated = await repo.watchQrisConfig().first;
+      expect(updated.mode, QrisSourceMode.emvcoDynamic);
+      expect(updated.merchantName, 'TELU CARWASH');
+      expect(updated.nmid, 'ID999888777');
     });
   });
 }
