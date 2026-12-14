@@ -28,9 +28,18 @@ void main() {
     return dir;
   }
 
-  ProviderContainer createTestContainer({Directory? exportDir}) {
+  ProviderContainer createTestContainer({
+    Directory? exportDir,
+    bool seedDemoData = false,
+  }) {
     final overrides = <dynamic>[
       isFirebaseReadyProvider.overrideWithValue(false),
+      if (seedDemoData)
+        carwashRepositoryProvider.overrideWith((ref) {
+          final repo = InMemoryCarwashRepository(seedDemoData: true);
+          ref.onDispose(repo.dispose);
+          return repo;
+        }),
       if (exportDir != null)
         exportServiceProvider.overrideWithValue(
           CsvExportService(directoryResolver: () async => exportDir.path),
@@ -302,7 +311,7 @@ void main() {
       );
 
       expect(cashOrder, isNotNull);
-      expect(cashOrder!.queueNumber, 'CW-007');
+      expect(cashOrder!.queueNumber, 'CW-001');
       expect(cashOrder.licensePlate, 'B8888CIV');
       expect(cashOrder.model, 'Civic');
       expect(cashOrder.changeAmount, 25000);
@@ -327,7 +336,7 @@ void main() {
         qrisProofFileName: 'QRIS_ClearWash_1200.jpg',
       );
       expect(qrisOrder, isNotNull);
-      expect(qrisOrder!.queueNumber, 'CW-008');
+      expect(qrisOrder!.queueNumber, 'CW-002');
       expect(qrisOrder.licensePlate, 'B4444YMH');
       expect(qrisOrder.paymentMethod, PaymentMethod.qris);
       expect(qrisOrder.qrisProofFileName, 'QRIS_ClearWash_1200.jpg');
@@ -347,7 +356,7 @@ void main() {
 
   group('Queue providers & repository actions', () {
     test('QueueFilterNotifier, queueStatsProvider, and filteredQueueOrdersProvider reflect seeded & mutated queue', () async {
-      final container = createTestContainer();
+      final container = createTestContainer(seedDemoData: true);
       await waitForStreams(container);
 
       // Initial seeded stats: 1 waiting, 2 washing, 1 ready, 2 completed
@@ -463,7 +472,10 @@ void main() {
   group('Shift repository & shiftReportProvider', () {
     test('updates audit, exports CSV, closes shift, blocks new orders, and reopens demo shift', () async {
       final tempDir = createTempExportDir();
-      final container = createTestContainer(exportDir: tempDir);
+      final container = createTestContainer(
+        exportDir: tempDir,
+        seedDemoData: true,
+      );
       await waitForStreams(container);
 
       var report = container.read(shiftReportProvider).value!;

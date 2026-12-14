@@ -23,7 +23,10 @@ Directory _createTempExportDir() {
   return dir;
 }
 
-Future<void> _pumpApp(WidgetTester tester) async {
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  bool showInitialTutorial = false,
+}) async {
   tester.view.physicalSize = const Size(412, 915);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -34,6 +37,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         isFirebaseReadyProvider.overrideWithValue(false),
+        showInitialTutorialProvider.overrideWithValue(showInitialTutorial),
         exportServiceProvider.overrideWithValue(
           CsvExportService(directoryResolver: () async => exportDir.path),
         ),
@@ -51,15 +55,79 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _createBlankCashOrder(
+  WidgetTester tester, {
+  String plate = 'B 7777 CW',
+}) async {
+  final plateField = find.byType(TextField).first;
+  await tester.ensureVisible(plateField);
+  await tester.enterText(plateField, plate);
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.text('Pilih Metode Pembayaran'));
+  await tester.pumpAndSettle();
+  await _tapVisible(tester, find.text('Tunai (Cash)'));
+  await _tapVisible(tester, find.text('Konfirmasi & Cetak Tiket'));
+  expect(find.text('Tiket Berhasil Dicetak!'), findsOneWidget);
+}
+
 void main() {
-  group('ClearWash POS End-to-End Widget Tests', () {
+  group('TelU Carwash POS End-to-End Widget Tests', () {
     testWidgets(
-      'Kasir cash registration: shows DEV • LOCAL, toggles Mobil/Motor, cascades brand/series/Lainnya, normalizes plate, processes cash payment, and opens receipt modal',
+      'Onboarding tutorial & blank workspace: steps through 4-slide guide, updates cashier profile, and shows empty queue guidance',
+      (WidgetTester tester) async {
+        await _pumpApp(tester, showInitialTutorial: true);
+
+        // Step 1/4 opens automatically on a blank workspace
+        expect(find.text('PANDUAN (1/4)'), findsOneWidget);
+        expect(find.text('TelU Carwash POS Siap Digunakan'), findsOneWidget);
+
+        // Configure cashier from tutorial step 1
+        await _tapVisible(
+          tester,
+          find.text('Atur Nama Kasir & Modal Awal'),
+        );
+        expect(find.text('Profil Operasional TelU Carwash'), findsOneWidget);
+        final cashierField = find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(TextField),
+            )
+            .at(0);
+        await tester.enterText(cashierField, 'Kasir Dinda');
+        await _tapVisible(tester, find.text('Simpan Profil Shift'));
+        expect(find.text('Kasir Dinda'), findsOneWidget);
+
+        // Reopen tutorial anytime from AppBar help button & advance through 4 steps
+        await _tapVisible(tester, find.byTooltip('Panduan Tutorial POS'));
+        expect(find.text('PANDUAN (1/4)'), findsOneWidget);
+        await _tapVisible(tester, find.text('Lanjut'));
+        expect(find.text('PANDUAN (2/4)'), findsOneWidget);
+        await _tapVisible(tester, find.text('Lanjut'));
+        expect(find.text('PANDUAN (3/4)'), findsOneWidget);
+        await _tapVisible(tester, find.text('Lanjut'));
+        expect(find.text('PANDUAN (4/4)'), findsOneWidget);
+        await _tapVisible(tester, find.text('Mulai Gunakan POS'));
+        expect(find.text('PANDUAN (4/4)'), findsNothing);
+
+        // Blank Antrian shows helpful onboarding card & 0 active units
+        await tester.tap(find.text('Antrian'));
+        await tester.pumpAndSettle();
+        expect(find.text('0 KENDARAAN AKTIF'), findsOneWidget);
+        expect(find.text('Antrian Masih Kosong'), findsOneWidget);
+        expect(find.text('Buka Kasir'), findsOneWidget);
+        await _tapVisible(tester, find.text('Buka Kasir'));
+        expect(find.text('Tipe Kendaraan'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Kasir cash registration: starts blank, toggles Mobil/Motor, cascades brand/series/Lainnya, normalizes plate, processes cash payment, and opens receipt modal',
       (WidgetTester tester) async {
         await _pumpApp(tester);
 
-        // Initial app bar & Kasir shell verification
-        expect(find.text('Andi Wijaya'), findsOneWidget);
+        // Initial blank app bar & Kasir shell verification
+        expect(find.text('Kasir TelU'), findsOneWidget);
         expect(find.text('DEV • LOCAL'), findsOneWidget);
         expect(find.text('Tipe Kendaraan'), findsOneWidget);
         expect(find.text('Toyota'), findsOneWidget);
@@ -138,9 +206,9 @@ void main() {
 
         await _tapVisible(tester, find.text('Konfirmasi & Cetak Tiket'));
 
-        // Verify Receipt Modal
+        // Verify Receipt Modal for first ticket on blank workspace (#001)
         expect(find.text('Tiket Berhasil Dicetak!'), findsOneWidget);
-        expect(find.text('ANTRIAN #007'), findsOneWidget);
+        expect(find.text('ANTRIAN #001'), findsOneWidget);
         expect(find.text('LUNAS'), findsOneWidget);
         expect(find.text('Toyota Avanza Veloz'), findsOneWidget);
         expect(find.text('B7777CW'), findsOneWidget);
@@ -154,12 +222,12 @@ void main() {
 
         // Toggle 58mm thermal preview and finish registration
         await _tapVisible(tester, find.text('Preview 58mm'));
-        expect(find.textContaining('CLEARWASH POS'), findsOneWidget);
+        expect(find.textContaining('TELU CARWASH POS'), findsOneWidget);
 
         await _tapVisible(tester, find.text('Selesai & Registrasi Baru'));
         expect(find.text('Tiket Berhasil Dicetak!'), findsNothing);
-        // Active queue badge updated from 4 to 5
-        expect(find.text('5'), findsOneWidget);
+        // Active queue badge updated from 0 to 1
+        expect(find.text('1'), findsOneWidget);
       },
     );
 
@@ -215,68 +283,45 @@ void main() {
         // Submit QRIS order and verify Receipt Modal
         await _tapVisible(tester, find.text('Cetak Tiket'));
         expect(find.text('Tiket Berhasil Dicetak!'), findsOneWidget);
-        expect(find.text('ANTRIAN #007'), findsOneWidget);
+        expect(find.text('ANTRIAN #001'), findsOneWidget);
         expect(find.text('LUNAS'), findsOneWidget);
         expect(find.text('B5555MTR'), findsOneWidget);
 
         // Jump to Antrian directly from Receipt Modal
         await _tapVisible(tester, find.text('Lihat Antrian'));
-        expect(find.text('5 KENDARAAN AKTIF'), findsOneWidget);
+        expect(find.text('1 KENDARAAN AKTIF'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'Antrian flow: filters queue, assigns bay, marks washing ready, hands over key, and jumps back to Kasir',
+      'Antrian flow: receives order from Kasir, filters queue, assigns bay, marks washing ready, hands over key, and jumps back to Kasir',
       (WidgetTester tester) async {
         await _pumpApp(tester);
 
-        // Navigate to Antrian tab
-        await tester.tap(find.text('Antrian'));
-        await tester.pumpAndSettle();
+        // Register first vehicle from blank Kasir screen and navigate to Antrian
+        await _createBlankCashOrder(tester, plate: 'D1092ABT');
+        await _tapVisible(tester, find.text('Lihat Antrian'));
 
-        expect(find.text('4 KENDARAAN AKTIF'), findsOneWidget);
+        expect(find.text('1 KENDARAAN AKTIF'), findsOneWidget);
         expect(find.text('DAFTAR ANTRIAN (SEMUA)'), findsOneWidget);
-        expect(find.text('4 Unit'), findsOneWidget);
+        expect(find.text('1 Unit'), findsOneWidget);
+        expect(find.text('D1092ABT'), findsOneWidget);
 
-        // Switch through all filter chips
+        // Switch filter chips
         await _tapVisible(tester, find.text('Tunggu'));
         expect(find.text('DAFTAR ANTRIAN (TUNGGU)'), findsOneWidget);
         expect(find.text('1 Unit'), findsOneWidget);
-        expect(find.text('D 1092 ABT'), findsOneWidget);
 
-        await _tapVisible(tester, find.text('Cuci'));
-        expect(find.text('DAFTAR ANTRIAN (CUCI)'), findsOneWidget);
-        expect(find.text('2 Unit'), findsOneWidget);
-        expect(find.text('B 2841 SKZ'), findsWidgets);
-        // Second washing order (CW-005 / B 4992 KLA) is below the fold in SliverList
-        await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
-        await tester.pumpAndSettle();
-        expect(find.text('B 4992 KLA'), findsWidgets);
-        // Scroll back to top so filter bar is visible
-        await tester.drag(find.byType(CustomScrollView), const Offset(0, 350));
-        await tester.pumpAndSettle();
-
-        await _tapVisible(tester, find.text('Siap'));
-        expect(find.text('DAFTAR ANTRIAN (SIAP)'), findsOneWidget);
-        expect(find.text('1 Unit'), findsOneWidget);
-        expect(find.text('B 8831 ZXP'), findsOneWidget);
-
-        await _tapVisible(tester, find.text('Semua'));
-        expect(find.text('DAFTAR ANTRIAN (SEMUA)'), findsOneWidget);
-        expect(find.text('4 Unit'), findsOneWidget);
-
-        // Assign waiting vehicle (CW-006 / D 1092 ABT) to available BAY 03
-        await _tapVisible(tester, find.text('Tunggu'));
+        // Assign waiting vehicle (CW-001 / D1092ABT) to available BAY 01
         await _tapVisible(tester, find.text('MULAI CUCI - MASUKKAN KE BAY'));
-
         expect(find.text('ALOKASI BAY & OPERATOR'), findsOneWidget);
-        expect(find.text('Mulai Cuci CW-006'), findsOneWidget);
+        expect(find.text('Mulai Cuci CW-001'), findsOneWidget);
 
         await _tapVisible(
           tester,
           find.descendant(
             of: find.byType(BottomSheet),
-            matching: find.widgetWithText(ChoiceChip, 'BAY 03'),
+            matching: find.widgetWithText(ChoiceChip, 'BAY 01'),
           ),
         );
         await _tapVisible(
@@ -288,12 +333,12 @@ void main() {
         );
         await _tapVisible(tester, find.text('Konfirmasi & Mulai Cuci'));
 
-        expect(find.text('D 1092 ABT masuk ke BAY 03 (Asep).'), findsOneWidget);
+        expect(find.text('D1092ABT masuk ke BAY 01 (Asep).'), findsOneWidget);
         expect(find.text('0 Unit'), findsOneWidget);
 
-        // Mark a washing vehicle ready
+        // Mark washing vehicle ready
         await _tapVisible(tester, find.text('Cuci'));
-        expect(find.text('3 Unit'), findsOneWidget);
+        expect(find.text('1 Unit'), findsOneWidget);
         await _tapVisible(
           tester,
           find.text('SELESAI CUCI (KE FINISHING)').first,
@@ -302,11 +347,11 @@ void main() {
           find.textContaining('selesai dicuci dan siap diambil.'),
           findsOneWidget,
         );
-        expect(find.text('2 Unit'), findsOneWidget);
+        expect(find.text('0 Unit'), findsOneWidget);
 
-        // Hand over a ready vehicle's key
+        // Hand over ready vehicle's key
         await _tapVisible(tester, find.text('Siap'));
-        expect(find.text('2 Unit'), findsOneWidget);
+        expect(find.text('1 Unit'), findsOneWidget);
         await _tapVisible(
           tester,
           find.text('SERAHKAN KUNCI / AMBIL').first,
@@ -315,7 +360,7 @@ void main() {
           find.textContaining('Serah terima kunci'),
           findsOneWidget,
         );
-        expect(find.text('1 Unit'), findsOneWidget);
+        expect(find.text('0 KENDARAAN AKTIF'), findsOneWidget);
 
         // Allow the handover SnackBar to auto-dismiss before tapping the bottom CTA
         await tester.pump(const Duration(seconds: 5));
@@ -329,19 +374,40 @@ void main() {
     );
 
     testWidgets(
-      'Shift flow: exports CSV/Excel dialog, checks Samakan Saldo for MATCH, enters notes, closes shift with receipt modal, and reopens demo shift',
+      'Shift flow: sets opening cash, records transaction, exports CSV/Excel dialog, checks Samakan Saldo for MATCH, closes shift, and reopens shift',
       (WidgetTester tester) async {
         await _pumpApp(tester);
 
-        // Switch to Shift tab
+        // First set opening cash modal via Shift banner setup
         await tester.tap(find.text('Shift'));
         await tester.pumpAndSettle();
+        expect(find.text('Kasir TelU'), findsWidgets);
+        expect(find.text('Rp 0'), findsWidgets);
 
-        expect(find.text('Andi Wijaya'), findsWidgets);
+        await _tapVisible(tester, find.text('Atur Kasir'));
+        final openingCashField = find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(TextField),
+            )
+            .at(3);
+        await tester.enterText(openingCashField, '200000');
+        await _tapVisible(tester, find.text('Simpan Profil Shift'));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        // Record one Rp 50.000 cash order in Kasir
+        await tester.tap(find.text('Kasir'));
+        await tester.pumpAndSettle();
+        await _createBlankCashOrder(tester, plate: 'B1000TCW');
+        await _tapVisible(tester, find.text('Selesai & Registrasi Baru'));
+
+        // Switch to Shift tab and check recorded totals
+        await tester.tap(find.text('Shift'));
+        await tester.pumpAndSettle();
         expect(find.text('AKTIF'), findsOneWidget);
-        expect(find.text('Rp 360.000'), findsOneWidget);
-        expect(find.text('6 Unit'), findsOneWidget);
-        expect(find.text('MATCH (Rp 0)'), findsOneWidget);
+        expect(find.text('Rp 50.000'), findsWidgets);
+        expect(find.text('1 Unit'), findsNWidgets(2));
 
         // Export CSV / Excel & verify export dialog + Salin CSV
         String? copiedClipboardText;
@@ -378,7 +444,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Export Laporan Excel / CSV'), findsOneWidget);
-        expect(find.text('6 transaksi'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('1 transaksi'),
+          ),
+          findsOneWidget,
+        );
         expect(
           find.text('UTF-8 BOM Excel-ready (siap dibuka langsung di Microsoft Excel)'),
           findsOneWidget,
@@ -395,7 +467,7 @@ void main() {
         );
         expect(
           copiedClipboardText,
-          contains('LAPORAN TRANSAKSI SHIFT CLEARWASH POS'),
+          contains('LAPORAN TRANSAKSI SHIFT TELU CARWASH POS'),
         );
         expect(
           find.text('Isi CSV berhasil disalin ke clipboard.'),
@@ -411,13 +483,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Export Laporan Excel / CSV'), findsNothing);
 
-        // Introduce discrepancy, then tap Samakan Saldo to restore MATCH
+        // Introduce discrepancy against Rp 250.000 expected cash, then tap Samakan Saldo
         final cashCountField = find.byType(TextField).at(0);
         await tester.ensureVisible(cashCountField);
         await tester.pumpAndSettle();
-        await tester.enterText(cashCountField, '300000');
+        await tester.enterText(cashCountField, '200000');
         await tester.pumpAndSettle();
-        expect(find.text('SELISIH -Rp 55.000'), findsOneWidget);
+        expect(find.text('SELISIH -Rp 50.000'), findsOneWidget);
 
         await _tapVisible(tester, find.text('Samakan Saldo'));
         expect(find.text('MATCH (Rp 0)'), findsOneWidget);
@@ -459,7 +531,7 @@ void main() {
         expect(find.text('TUTUP'), findsOneWidget);
         expect(find.text('Lihat Rekapitulasi Tutup Shift'), findsOneWidget);
 
-        // Reopen demo shift
+        // Reopen shift
         await _tapVisible(tester, find.text('BUKA SHIFT BARU (DEMO)'));
         expect(
           find.text('Shift baru (demo) dibuka dan siap digunakan.'),
@@ -476,16 +548,16 @@ void main() {
       (WidgetTester tester) async {
         await _pumpApp(tester);
 
-        // 1. Cancel waiting order CW-006 from Antrian
-        await tester.tap(find.text('Antrian'));
-        await tester.pumpAndSettle();
+        // 1. Register waiting order CW-001 then cancel it from Antrian
+        await _createBlankCashOrder(tester, plate: 'B1234CXL');
+        await _tapVisible(tester, find.text('Lihat Antrian'));
         await _tapVisible(tester, find.text('Tunggu'));
         expect(find.text('1 Unit'), findsOneWidget);
 
         await _tapVisible(tester, find.byIcon(Icons.close_rounded));
         expect(find.text('Batalkan Antrian?'), findsOneWidget);
         await _tapVisible(tester, find.text('Ya, Batalkan'));
-        expect(find.text('Pesanan CW-006 dibatalkan.'), findsOneWidget);
+        expect(find.text('Pesanan CW-001 dibatalkan.'), findsOneWidget);
         expect(find.text('0 Unit'), findsOneWidget);
 
         // 2. Close shift from Shift tab

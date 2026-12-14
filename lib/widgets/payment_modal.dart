@@ -23,7 +23,7 @@ String buildQrisPayload({
   }
 
   final cleanNmid = nmid.trim();
-  final cleanRef = reference.trim().isEmpty ? 'CLEARWASH' : reference.trim();
+  final cleanRef = reference.trim().isEmpty ? 'TELUCARWASH' : reference.trim();
   final truncatedRef =
       cleanRef.length > 25 ? cleanRef.substring(0, 25) : cleanRef;
   final safeAmount = amount < 0 ? 0 : amount;
@@ -45,8 +45,8 @@ String buildQrisPayload({
     tlv('53', '360'),
     if (safeAmount > 0) tlv('54', '$safeAmount'),
     tlv('58', 'ID'),
-    tlv('59', 'CLEARWASH CAR & BIKE POS'),
-    tlv('60', 'JAKARTA'),
+    tlv('59', 'TELU CARWASH POS'),
+    tlv('60', 'BANDUNG'),
     tlv('62', additionalData),
     '6304',
   ].join();
@@ -132,7 +132,7 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
     final mm = now.minute.toString().padLeft(2, '0');
     final suffix = _proofCaptureCount > 1 ? '_v$_proofCaptureCount' : '';
     setState(() {
-      _qrisProofFileName = 'QRIS_ClearWash_$hh$mm$suffix.jpg';
+      _qrisProofFileName = 'QRIS_TelUCarwash_$hh$mm$suffix.jpg';
       _localError = null;
     });
   }
@@ -573,7 +573,7 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'ClearWash Car & Bike POS',
+                          'TelU Carwash POS',
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,

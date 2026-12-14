@@ -88,7 +88,7 @@ class CsvExportService implements ExportService {
     final shiftOrders = _filterAndSortShiftOrders(shift.id, orders);
 
     final lines = <String>[
-      _csvRow(<Object?>['LAPORAN TRANSAKSI SHIFT CLEARWASH POS']),
+      _csvRow(<Object?>['LAPORAN TRANSAKSI SHIFT TELU CARWASH POS']),
       _csvRow(<Object?>['Shift', shift.shiftLabel]),
       _csvRow(<Object?>['ID Shift', shift.id]),
       _csvRow(<Object?>['Kasir', shift.cashierName]),
@@ -215,7 +215,7 @@ class CsvExportService implements ExportService {
 
     final safeShiftId = _sanitizeFileSegment(report.shift.id);
     final datePart = toDateKey(report.shift.openedAt);
-    final fileName = 'clearwash_shift_${safeShiftId}_$datePart.csv';
+    final fileName = 'telucarwash_shift_${safeShiftId}_$datePart.csv';
     final separator = targetDir.path.endsWith(Platform.pathSeparator)
         ? ''
         : Platform.pathSeparator;

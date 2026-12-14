@@ -461,11 +461,43 @@ void main() {
 
     setUp(() {
       currentClock = DateTime(2026, 11, 24, 11, 0);
-      repo = InMemoryCarwashRepository(clock: () => currentClock);
+      repo = InMemoryCarwashRepository(
+        seedDemoData: true,
+        clock: () => currentClock,
+      );
     });
 
     tearDown(() {
       repo.dispose();
+    });
+
+    test('blank default repository starts with zero orders, Rp 0 opening cash, and 4 available bays', () async {
+      final blankRepo = InMemoryCarwashRepository(clock: () => currentClock);
+      addTearDown(blankRepo.dispose);
+
+      final orders = await blankRepo.watchTodayOrders().first;
+      final bays = await blankRepo.watchBays().first;
+      final shift = await blankRepo.watchActiveShift().first;
+
+      expect(orders, isEmpty);
+      expect(bays.length, 4);
+      expect(bays.every((b) => b.isAvailable), isTrue);
+      expect(shift.cashierName, 'Kasir TelU');
+      expect(shift.openingCash, 0);
+      expect(shift.physicalCashCount, 0);
+
+      await blankRepo.updateShiftProfile(
+        cashierName: 'Rina Kasir',
+        bayLabel: 'TelU Carwash Pusat',
+        shiftLabel: 'Shift Pagi',
+        openingCash: 150000,
+      );
+      final updatedShift = await blankRepo.watchActiveShift().first;
+      expect(updatedShift.cashierName, 'Rina Kasir');
+      expect(updatedShift.bayLabel, 'TelU Carwash Pusat');
+      expect(updatedShift.shiftLabel, 'Shift Pagi');
+      expect(updatedShift.openingCash, 150000);
+      expect(updatedShift.physicalCashCount, 150000);
     });
 
     test('seeds initial orders, bays, and open balanced shift', () async {
@@ -943,7 +975,7 @@ void main() {
 
       final cashTicket = service.formatOrderTicket(cashOrder);
       expectAllLinesWithin32Cols(cashTicket);
-      expect(cashTicket, contains('CLEARWASH POS'));
+      expect(cashTicket, contains('TELU CARWASH POS'));
       expect(cashTicket, contains('CW-015'));
       expect(cashTicket, contains('Rp 1.250.000'));
       expect(cashTicket, contains('Rp 1.500.000'));
@@ -1322,7 +1354,7 @@ void main() {
       final csv = service.buildShiftOrdersCsv(report: report, orders: allOrders);
 
       expect(csv.startsWith(CsvExportService.utf8Bom), isTrue);
-      expect(csv, contains('LAPORAN TRANSAKSI SHIFT CLEARWASH POS'));
+      expect(csv, contains('LAPORAN TRANSAKSI SHIFT TELU CARWASH POS'));
       expect(
         csv,
         contains('"Kas cocok, ""shift pagi""\nselesai aman"'),
@@ -1357,6 +1389,7 @@ void main() {
       });
 
       final repo = InMemoryCarwashRepository(
+        seedDemoData: true,
         clock: () => DateTime(2026, 11, 24, 12, 0),
       );
       addTearDown(repo.dispose);
@@ -1403,9 +1436,9 @@ void main() {
 
       expect(devOptions, equals(DefaultFirebaseOptions.dev));
       expect(prodOptions, equals(DefaultFirebaseOptions.prod));
-      expect(devOptions.projectId, 'clearwash-pos-dev');
-      expect(prodOptions.projectId, 'clearwash-pos-prod');
-      expect(devOptions, isNot(equals(prodOptions)));
+      expect(devOptions.projectId, 'telucarwash-d3945');
+      expect(prodOptions.projectId, 'telucarwash-d3945');
+      expect(devOptions, equals(prodOptions));
     });
 
     test('buildQrisPayload builds valid EMVCo QRIS TLV string with CRC-16/CCITT', () {
@@ -1434,8 +1467,8 @@ void main() {
       expect(payload, contains('5303360'));
       expect(payload, contains('540575000'));
       expect(payload, contains('5802ID'));
-      expect(payload, contains('5924CLEARWASH CAR & BIKE POS'));
-      expect(payload, contains('6007JAKARTA'));
+      expect(payload, contains('5916TELU CARWASH POS'));
+      expect(payload, contains('6007BANDUNG'));
 
       final crcTagIndex = payload.length - 8;
       expect(payload.substring(crcTagIndex, crcTagIndex + 4), '6304');
@@ -1445,14 +1478,14 @@ void main() {
       ).toRadixString(16).toUpperCase().padLeft(4, '0');
       expect(payload.substring(payload.length - 4), expectedHex);
 
-      // Zero amount omits tag 54 and blank reference falls back to CLEARWASH
+      // Zero amount omits tag 54 and blank reference falls back to TELUCARWASH
       final openAmountPayload = buildQrisPayload(
         amount: 0,
         nmid: 'ID1029384756382',
         reference: '   ',
       );
       expect(openAmountPayload, isNot(contains('530336054')));
-      expect(openAmountPayload, contains('0209CLEARWASH'));
+      expect(openAmountPayload, contains('0211TELUCARWASH'));
 
       // Overlong reference (> 25 chars) is truncated safely
       final longRefPayload = buildQrisPayload(

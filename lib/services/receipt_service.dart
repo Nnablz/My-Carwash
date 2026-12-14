@@ -17,7 +17,7 @@ class ThermalReceiptService implements ReceiptService {
   String formatOrderTicket(CarwashOrder order) {
     final lines = <String>[
       _divider('='),
-      _center('CLEARWASH POS'),
+      _center('TELU CARWASH POS'),
       _center('Car & Motorcycle Detailing'),
       _divider('-'),
       ..._keyValue('Antrian', order.queueNumber),
@@ -81,7 +81,7 @@ class ThermalReceiptService implements ReceiptService {
     final lines = <String>[
       _divider('='),
       _center('LAPORAN TUTUP SHIFT'),
-      _center('CLEARWASH POS'),
+      _center('TELU CARWASH POS'),
       _divider('-'),
       ..._keyValue('Shift', shift.shiftLabel),
       ..._keyValue('Kasir', shift.cashierName),
