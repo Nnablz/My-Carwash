@@ -5,6 +5,7 @@ import '../di/providers.dart';
 import '../models/shift_summary.dart';
 import '../theme/clearwash_theme.dart';
 import 'onboarding_sheets.dart';
+import 'settings_sheet.dart';
 
 /// Top navigation bar for TelU Carwash POS displaying the brand logo, active
 /// cashier/outlet context, tutorial trigger, and Firestore runtime status.
@@ -155,6 +156,29 @@ class ClearWashAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                   icon: const Icon(
                     Icons.help_outline_rounded,
+                    size: 18,
+                    color: ClearWashTheme.actionCobalt,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: 'Pengaturan Outlet & QRIS',
+                  onPressed: () => showAppSettingsModal(context, ref),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(34, 34),
+                    fixedSize: const Size(34, 34),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: EdgeInsets.zero,
+                    backgroundColor: ClearWashTheme.surfaceSubtle,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                      side: const BorderSide(
+                        color: ClearWashTheme.purpleSoftBorder,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.settings_outlined,
                     size: 18,
                     color: ClearWashTheme.actionCobalt,
                   ),

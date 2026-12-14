@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../di/providers.dart';
 import '../theme/clearwash_theme.dart';
+import 'settings_sheet.dart';
 
 /// Opens the interactive 4-step TelU Carwash POS onboarding tutorial sheet.
 Future<void> showTutorialModal(
@@ -28,15 +29,12 @@ Future<void> showTutorialModal(
   );
 }
 
-/// Opens a sheet allowing the operator to customize cashier, bay label,
-/// shift label, and opening cash drawer balance on a fresh workspace.
+/// Opens the Settings sheet focused on Cashier & Shift profile setup.
 Future<void> showCashierSetupModal(BuildContext context, WidgetRef ref) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => const _CashierSetupSheet(),
+  return showAppSettingsModal(
+    context,
+    ref,
+    initialSection: SettingsSection.cashier,
   );
 }
 
@@ -459,182 +457,6 @@ class _TutorialModalSheetState extends State<_TutorialModalSheet> {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CashierSetupSheet extends ConsumerStatefulWidget {
-  const _CashierSetupSheet();
-
-  @override
-  ConsumerState<_CashierSetupSheet> createState() => _CashierSetupSheetState();
-}
-
-class _CashierSetupSheetState extends ConsumerState<_CashierSetupSheet> {
-  late final TextEditingController _cashierController;
-  late final TextEditingController _bayLabelController;
-  late final TextEditingController _shiftLabelController;
-  late final TextEditingController _openingCashController;
-  bool _isSaving = false;
-  String? _errorText;
-
-  @override
-  void initState() {
-    super.initState();
-    final shift = ref.read(activeShiftProvider).value;
-    _cashierController = TextEditingController(
-      text: shift?.cashierName ?? 'Kasir TelU',
-    );
-    _bayLabelController = TextEditingController(
-      text: shift?.bayLabel ?? 'TelU • 4 Bay',
-    );
-    _shiftLabelController = TextEditingController(
-      text: shift?.shiftLabel ?? 'Shift Aktif',
-    );
-    _openingCashController = TextEditingController(
-      text: '${shift?.openingCash ?? 0}',
-    );
-  }
-
-  @override
-  void dispose() {
-    _cashierController.dispose();
-    _bayLabelController.dispose();
-    _shiftLabelController.dispose();
-    _openingCashController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_isSaving) {
-      return;
-    }
-    setState(() {
-      _isSaving = true;
-      _errorText = null;
-    });
-    try {
-      final parsedCash =
-          int.tryParse(_openingCashController.text.trim()) ?? 0;
-      await ref.read(carwashRepositoryProvider).updateShiftProfile(
-        cashierName: _cashierController.text,
-        bayLabel: _bayLabelController.text,
-        shiftLabel: _shiftLabelController.text,
-        openingCash: parsedCash,
-      );
-      if (!mounted) {
-        return;
-      }
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Profil kasir & shift TelU Carwash diperbarui.'),
-          ),
-        );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _isSaving = false;
-        _errorText = error is ArgumentError && error.message != null
-            ? error.message.toString()
-            : '$error';
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: ClearWashTheme.sheetDecoration(),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ClearWashTheme.sheetGrabber(),
-              const SizedBox(height: 14),
-              Text(
-                'PENGATURAN KASIR & SHIFT',
-                style: ClearWashTheme.sectionLabelStyle(
-                  fontSize: 10.5,
-                  color: ClearWashTheme.actionCobalt,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Profil Operasional TelU Carwash',
-                style: ClearWashTheme.headingStyle(fontSize: 18),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _cashierController,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Kasir',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _bayLabelController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Outlet / Bay',
-                  prefixIcon: Icon(Icons.storefront_outlined),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _shiftLabelController,
-                decoration: const InputDecoration(
-                  labelText: 'Label Shift',
-                  prefixIcon: Icon(Icons.schedule_outlined),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _openingCashController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: ClearWashTheme.monoStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Modal Awal Laci Kas',
-                  prefixText: 'Rp ',
-                ),
-              ),
-              if (_errorText != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  _errorText!,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: ClearWashTheme.errorRed,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _isSaving ? null : _save,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  backgroundColor: ClearWashTheme.brandDark,
-                ),
-                child: Text(_isSaving ? 'Menyimpan...' : 'Simpan Profil Shift'),
-              ),
-            ],
-          ),
         ),
       ),
     );

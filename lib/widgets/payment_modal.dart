@@ -5,10 +5,10 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../di/providers.dart';
 import '../models/carwash_order.dart';
+import '../models/qris_config.dart';
+import '../services/qris_service.dart';
 import '../theme/clearwash_theme.dart';
 import 'license_plate_badge.dart';
-
-const String _clearWashQrisNmid = 'ID1029384756382';
 
 /// Builds an EMVCo-formatted QRIS payload string embedding merchant [nmid],
 /// transaction [amount] in IDR, order [reference], and a CRC-16/CCITT checksum.
@@ -16,52 +16,11 @@ String buildQrisPayload({
   required int amount,
   required String nmid,
   required String reference,
-}) {
-  String tlv(String tag, String value) {
-    final len = value.length.toString().padLeft(2, '0');
-    return '$tag$len$value';
-  }
-
-  final cleanNmid = nmid.trim();
-  final cleanRef = reference.trim().isEmpty ? 'TELUCARWASH' : reference.trim();
-  final truncatedRef =
-      cleanRef.length > 25 ? cleanRef.substring(0, 25) : cleanRef;
-  final safeAmount = amount < 0 ? 0 : amount;
-
-  final merchantInfo = [
-    tlv('00', 'ID.CO.QRIS.WWW'),
-    tlv('01', cleanNmid),
-    tlv('02', truncatedRef),
-    tlv('03', 'UMI'),
-  ].join();
-
-  final additionalData = tlv('01', truncatedRef);
-
-  final bodyWithoutCrc = [
-    tlv('00', '01'),
-    tlv('01', '12'),
-    tlv('26', merchantInfo),
-    tlv('52', '7542'),
-    tlv('53', '360'),
-    if (safeAmount > 0) tlv('54', '$safeAmount'),
-    tlv('58', 'ID'),
-    tlv('59', 'TELU CARWASH POS'),
-    tlv('60', 'BANDUNG'),
-    tlv('62', additionalData),
-    '6304',
-  ].join();
-
-  var crc = 0xFFFF;
-  for (final codeUnit in bodyWithoutCrc.codeUnits) {
-    crc ^= (codeUnit & 0xFF) << 8;
-    for (var i = 0; i < 8; i++) {
-      crc = (crc & 0x8000) != 0 ? ((crc << 1) ^ 0x1021) : (crc << 1);
-      crc &= 0xFFFF;
-    }
-  }
-  final crcHex = crc.toRadixString(16).toUpperCase().padLeft(4, '0');
-  return '$bodyWithoutCrc$crcHex';
-}
+}) => QrisService.buildDefaultQrisPayload(
+  amount: amount,
+  nmid: nmid,
+  reference: reference,
+);
 
 enum _PaymentStep { selectMethod, cash, qris }
 
@@ -546,11 +505,19 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
     final proof = _qrisProofFileName;
     final hasProof = proof != null && proof.isNotEmpty;
     final cleanPlate = normalizeLicensePlate(licensePlate);
-    final payload = buildQrisPayload(
+    final qrisConfig =
+        ref.watch(qrisConfigProvider).value ?? const QrisConfig.defaultConfig();
+    final qrisService = ref.watch(qrisServiceProvider);
+    final reference = cleanPlate.isEmpty ? pkg.id : '${pkg.id}-$cleanPlate';
+    final qrData = qrisService.resolveCheckoutQrData(
+      qrisConfig,
       amount: pkg.price,
-      nmid: _clearWashQrisNmid,
-      reference: cleanPlate.isEmpty ? pkg.id : '${pkg.id}-$cleanPlate',
+      reference: reference,
     );
+    final fallbackBytes = qrisConfig.decodeFallbackImageBytes();
+    final isDynamicConverted =
+        qrisConfig.mode == QrisSourceMode.emvcoDynamic &&
+        qrisConfig.embedOrderAmount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -572,9 +539,11 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'TelU Carwash POS',
-                          style: TextStyle(
+                        Text(
+                          qrisConfig.resolvedMerchantName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
                             color: ClearWashTheme.slateInk,
@@ -582,7 +551,10 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'NMID: $_clearWashQrisNmid',
+                          qrisConfig.nmid?.isNotEmpty == true ||
+                                  !qrisConfig.hasCustomQr
+                              ? 'NMID: ${qrisConfig.resolvedNmid}'
+                              : qrisConfig.mode.badgeLabel,
                           style: ClearWashTheme.monoStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
@@ -598,16 +570,18 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: ClearWashTheme.errorRed,
+                      color: isDynamicConverted
+                          ? ClearWashTheme.readyAccent
+                          : ClearWashTheme.errorRed,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
-                      'QRIS',
-                      style: TextStyle(
-                        fontSize: 11.5,
+                    child: Text(
+                      isDynamicConverted ? 'QRIS DINAMIS' : 'QRIS',
+                      style: const TextStyle(
+                        fontSize: 11,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
-                        letterSpacing: 1.0,
+                        letterSpacing: 0.8,
                       ),
                     ),
                   ),
@@ -626,53 +600,61 @@ class _PaymentModalSheetState extends ConsumerState<_PaymentModalSheet> {
                 ),
                 child: Column(
                   children: [
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        QrImageView(
-                          data: payload,
-                          version: QrVersions.auto,
-                          size: 192,
-                          padding: const EdgeInsets.all(6),
-                          errorCorrectionLevel: QrErrorCorrectLevel.M,
-                          backgroundColor: Colors.white,
-                          eyeStyle: const QrEyeStyle(
-                            eyeShape: QrEyeShape.square,
-                            color: ClearWashTheme.brandDark,
-                          ),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: ClearWashTheme.brandDark,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                    if (qrData != null && qrData.isNotEmpty)
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          QrImageView(
+                            data: qrData,
+                            version: QrVersions.auto,
+                            size: 192,
+                            padding: const EdgeInsets.all(6),
+                            errorCorrectionLevel: QrErrorCorrectLevel.M,
+                            backgroundColor: Colors.white,
+                            eyeStyle: const QrEyeStyle(
+                              eyeShape: QrEyeShape.square,
+                              color: ClearWashTheme.brandDark,
                             ),
+                            dataModuleStyle: const QrDataModuleStyle(
+                              dataModuleShape: QrDataModuleShape.square,
+                              color: ClearWashTheme.brandDark,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
-                              color: ClearWashTheme.errorRed,
-                              borderRadius: BorderRadius.circular(4),
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'QRIS',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: ClearWashTheme.errorRed,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                'QRIS',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.1,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      )
+                    else if (fallbackBytes != null)
+                      Image.memory(
+                        fallbackBytes,
+                        width: 192,
+                        height: 192,
+                        fit: BoxFit.contain,
+                      ),
                     const SizedBox(height: 8),
                     Text(
                       formatRupiah(pkg.price),
