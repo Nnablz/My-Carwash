@@ -13,7 +13,7 @@ import '../models/carwash_order.dart';
 import '../models/shift_summary.dart';
 import '../models/wash_bay.dart';
 
-/// Contract for ClearWash POS operational persistence and real-time streams.
+/// Contract for TelU Carwash POS operational persistence and real-time streams.
 abstract interface class CarwashRepository {
   Stream<List<CarwashOrder>> watchTodayOrders();
   Stream<List<WashBay>> watchBays();
@@ -43,6 +43,13 @@ abstract interface class CarwashRepository {
   Future<void> completeHandover(String orderId);
   Future<void> cancelOrder(String orderId);
 
+  Future<void> updateShiftProfile({
+    required String cashierName,
+    required String bayLabel,
+    required String shiftLabel,
+    int? openingCash,
+  });
+
   Future<void> updateShiftAudit({
     required int physicalCashCount,
     required String supervisorNotes,
@@ -56,9 +63,87 @@ abstract interface class CarwashRepository {
   Future<void> reopenDemoShift();
 }
 
-const String _defaultOutletId = 'clearwash-main';
-const String _defaultOutletName = 'ClearWash Outlet Utama';
-const int _defaultOpeningCash = 200000;
+const String _defaultOutletId = 'telucarwash-main';
+const String _defaultOutletName = 'TelU Carwash';
+const int _defaultOpeningCash = 0;
+
+({String cashierName, String bayLabel, String shiftLabel})
+_validateShiftProfileInputs({
+  required String cashierName,
+  required String bayLabel,
+  required String shiftLabel,
+  int? openingCash,
+}) {
+  final cleanCashier = cashierName.trim();
+  final cleanBay = bayLabel.trim();
+  final cleanShift = shiftLabel.trim();
+  if (cleanCashier.isEmpty) {
+    throw ArgumentError.value(
+      cashierName,
+      'cashierName',
+      'Nama kasir wajib diisi.',
+    );
+  }
+  if (cleanBay.isEmpty) {
+    throw ArgumentError.value(
+      bayLabel,
+      'bayLabel',
+      'Nama outlet/bay wajib diisi.',
+    );
+  }
+  if (cleanShift.isEmpty) {
+    throw ArgumentError.value(
+      shiftLabel,
+      'shiftLabel',
+      'Label shift wajib diisi.',
+    );
+  }
+  if (openingCash != null && openingCash < 0) {
+    throw ArgumentError.value(
+      openingCash,
+      'openingCash',
+      'Modal awal tidak boleh negatif.',
+    );
+  }
+  return (
+    cashierName: cleanCashier,
+    bayLabel: cleanBay,
+    shiftLabel: cleanShift,
+  );
+}
+
+List<WashBay> _defaultAvailableBays(DateTime now) {
+  return <WashBay>[
+    WashBay(
+      id: 'bay_01',
+      name: 'BAY 01',
+      supportedType: VehicleType.mobil,
+      status: BayStatus.available,
+      updatedAt: now,
+    ),
+    WashBay(
+      id: 'bay_02',
+      name: 'BAY 02',
+      supportedType: VehicleType.mobil,
+      status: BayStatus.available,
+      updatedAt: now,
+    ),
+    WashBay(
+      id: 'bay_03',
+      name: 'BAY 03',
+      supportedType: VehicleType.mobil,
+      status: BayStatus.available,
+      updatedAt: now,
+    ),
+    WashBay(
+      id: 'bay_motor_01',
+      name: 'BAY MOTOR 01',
+      supportedType: VehicleType.motor,
+      status: BayStatus.available,
+      updatedAt: now,
+    ),
+  ];
+}
 
 CarwashOrder _buildValidatedOrder({
   required String id,
@@ -170,10 +255,10 @@ CarwashOrder _buildValidatedOrder({
 ShiftSession _createFreshShift({
   required String id,
   required DateTime openedAt,
-  String cashierName = 'Andi Wijaya',
-  String terminalId = 'POS-SUNMI-01',
-  String bayLabel = 'Outlet Utama - 4 Bay',
-  String shiftLabel = 'Shift Pagi (08:00 - 16:00)',
+  String cashierName = 'Kasir TelU',
+  String terminalId = 'POS-01',
+  String bayLabel = 'TelU • 4 Bay',
+  String shiftLabel = 'Shift Aktif',
   int openingCash = _defaultOpeningCash,
   int? physicalCashCount,
 }) {
@@ -207,6 +292,7 @@ class FirestoreCarwashRepository implements CarwashRepository {
   late final _baysCol = _outletDoc.collection('bays');
   late final _ordersCol = _outletDoc.collection('orders');
   late final _shiftsCol = _outletDoc.collection('shifts');
+  bool _baysProvisionRequested = false;
 
   @override
   Stream<List<CarwashOrder>> watchTodayOrders() {
@@ -222,16 +308,43 @@ class FirestoreCarwashRepository implements CarwashRepository {
         );
   }
 
+  Future<void> _ensureDefaultBaysProvisioned() async {
+    if (_baysProvisionRequested) {
+      return;
+    }
+    _baysProvisionRequested = true;
+    try {
+      final existing = await _baysCol.limit(1).get();
+      if (existing.docs.isNotEmpty) {
+        return;
+      }
+      final now = DateTime.now();
+      final nowTs = Timestamp.fromDate(now);
+      final batch = _firestore.batch();
+      batch.set(_outletDoc, <String, Object?>{
+        'name': _defaultOutletName,
+        'activeBays': 4,
+        'updatedAt': nowTs,
+      }, SetOptions(merge: true));
+      for (final bay in _defaultAvailableBays(now)) {
+        batch.set(_baysCol.doc(bay.id), bay.toFirestore());
+      }
+      await batch.commit();
+    } catch (_) {
+      _baysProvisionRequested = false;
+    }
+  }
+
   @override
   Stream<List<WashBay>> watchBays() {
-    return _baysCol
-        .orderBy('name')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => WashBay.fromFirestore(doc.id, doc.data()))
-              .toList(growable: false),
-        );
+    return _baysCol.orderBy('name').snapshots().map((snapshot) {
+      if (snapshot.docs.isEmpty) {
+        unawaited(_ensureDefaultBaysProvisioned());
+      }
+      return snapshot.docs
+          .map((doc) => WashBay.fromFirestore(doc.id, doc.data()))
+          .toList(growable: false);
+    });
   }
 
   @override
@@ -539,6 +652,43 @@ class FirestoreCarwashRepository implements CarwashRepository {
   }
 
   @override
+  Future<void> updateShiftProfile({
+    required String cashierName,
+    required String bayLabel,
+    required String shiftLabel,
+    int? openingCash,
+  }) async {
+    final cleaned = _validateShiftProfileInputs(
+      cashierName: cashierName,
+      bayLabel: bayLabel,
+      shiftLabel: shiftLabel,
+      openingCash: openingCash,
+    );
+
+    final shiftId = await _resolveOrProvisionActiveShiftId();
+    final shiftRef = _shiftsCol.doc(shiftId);
+    await _firestore.runTransaction((transaction) async {
+      final snap = await transaction.get(shiftRef);
+      if (!snap.exists || snap.data() == null) {
+        throw StateError('Shift aktif tidak ditemukan.');
+      }
+      final shift = ShiftSession.fromFirestore(snap.id, snap.data()!);
+      if (!shift.isOpen) {
+        throw StateError('Shift sudah ditutup.');
+      }
+      final nextOpeningCash = openingCash ?? shift.openingCash;
+      transaction.update(shiftRef, <String, Object?>{
+        'cashierName': cleaned.cashierName,
+        'bayLabel': cleaned.bayLabel,
+        'shiftLabel': cleaned.shiftLabel,
+        'openingCash': nextOpeningCash,
+        if (shift.physicalCashCount == 0 && openingCash != null)
+          'physicalCashCount': nextOpeningCash,
+      });
+    });
+  }
+
+  @override
   Future<void> updateShiftAudit({
     required int physicalCashCount,
     required String supervisorNotes,
@@ -616,6 +766,7 @@ class FirestoreCarwashRepository implements CarwashRepository {
         terminalId: latest.terminalId,
         bayLabel: latest.bayLabel,
         shiftLabel: 'Shift Berikutnya',
+        openingCash: latest.openingCash,
       );
       await newRef.set(nextShift.toFirestore());
       return;
@@ -627,16 +778,22 @@ class FirestoreCarwashRepository implements CarwashRepository {
   }
 }
 
-/// In-memory [CarwashRepository] pre-seeded for offline/demo POS operation.
+/// In-memory [CarwashRepository] for offline operation and automated tests.
 class InMemoryCarwashRepository implements CarwashRepository {
   InMemoryCarwashRepository({
     this.outletId = _defaultOutletId,
+    this.seedDemoData = false,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
-    _seedInitialData();
+    if (seedDemoData) {
+      _seedDemoData();
+    } else {
+      _seedBlankWorkspace();
+    }
   }
 
   final String outletId;
+  final bool seedDemoData;
   final DateTime Function() _clock;
 
   final _ordersController = StreamController<List<CarwashOrder>>.broadcast();
@@ -650,7 +807,18 @@ class InMemoryCarwashRepository implements CarwashRepository {
   int _shiftSeq = 1;
   bool _disposed = false;
 
-  void _seedInitialData() {
+  void _seedBlankWorkspace() {
+    final now = _clock();
+    final todayKey = toDateKey(now);
+    _activeShift = _createFreshShift(
+      id: 'shift_${todayKey}_1',
+      openedAt: now,
+    );
+    _dailySeq = 0;
+    _bays.addAll(_defaultAvailableBays(now));
+  }
+
+  void _seedDemoData() {
     final now = _clock();
     final todayStart = DateTime(now.year, now.month, now.day);
     final todayKey = toDateKey(now);
@@ -673,7 +841,11 @@ class InMemoryCarwashRepository implements CarwashRepository {
     _activeShift = _createFreshShift(
       id: 'shift_${todayKey}_1',
       openedAt: shiftOpenedAt,
-      openingCash: _defaultOpeningCash,
+      cashierName: 'Andi Wijaya',
+      terminalId: 'POS-SUNMI-01',
+      bayLabel: 'Outlet Utama - 4 Bay',
+      shiftLabel: 'Shift Pagi (08:00 - 16:00)',
+      openingCash: 200000,
       // Opening 200.000 + Cash orders (50.000 + 75.000 + 30.000 = 155.000) = 355.000.
       physicalCashCount: 355000,
     );
@@ -1181,6 +1353,37 @@ class InMemoryCarwashRepository implements CarwashRepository {
   }
 
   @override
+  Future<void> updateShiftProfile({
+    required String cashierName,
+    required String bayLabel,
+    required String shiftLabel,
+    int? openingCash,
+  }) async {
+    final cleaned = _validateShiftProfileInputs(
+      cashierName: cashierName,
+      bayLabel: bayLabel,
+      shiftLabel: shiftLabel,
+      openingCash: openingCash,
+    );
+    if (!_activeShift.isOpen) {
+      throw StateError('Shift sudah ditutup.');
+    }
+
+    final nextOpeningCash = openingCash ?? _activeShift.openingCash;
+    _activeShift = _activeShift.copyWith(
+      cashierName: cleaned.cashierName,
+      bayLabel: cleaned.bayLabel,
+      shiftLabel: cleaned.shiftLabel,
+      openingCash: nextOpeningCash,
+      physicalCashCount:
+          _activeShift.physicalCashCount == 0 && openingCash != null
+          ? nextOpeningCash
+          : _activeShift.physicalCashCount,
+    );
+    _emitShift();
+  }
+
+  @override
   Future<void> updateShiftAudit({
     required int physicalCashCount,
     required String supervisorNotes,
@@ -1240,6 +1443,7 @@ class InMemoryCarwashRepository implements CarwashRepository {
       terminalId: _activeShift.terminalId,
       bayLabel: _activeShift.bayLabel,
       shiftLabel: 'Shift Berikutnya',
+      openingCash: _activeShift.openingCash,
     );
     _emitShift();
   }

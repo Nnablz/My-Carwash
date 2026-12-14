@@ -22,7 +22,7 @@ enum AppEnvironment {
   }
 }
 
-/// Default [FirebaseOptions] for use with ClearWash POS Firebase projects.
+/// Default [FirebaseOptions] for TelU Carwash POS (`telucarwash-d3945`).
 ///
 /// Example:
 /// ```dart
@@ -54,7 +54,7 @@ class DefaultFirebaseOptions {
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for '
           '${defaultTargetPlatform.name} - '
-          'only Android is configured for ClearWash POS.',
+          'only Android is configured for TelU Carwash POS.',
         );
     }
   }
@@ -71,21 +71,18 @@ class DefaultFirebaseOptions {
   static FirebaseOptions get android =>
       forEnvironment(AppEnvironment.fromDefine());
 
-  /// Development (`clearwash-pos-dev`) Firebase stub until `flutterfire configure`.
-  static const FirebaseOptions dev = FirebaseOptions(
-    apiKey: 'AIzaSyDummyKeyForDevelopmentBuildOnly00000',
-    appId: '1:123456789000:android:0000000000000000000000',
-    messagingSenderId: '123456789000',
-    projectId: 'clearwash-pos-dev',
-    storageBucket: 'clearwash-pos-dev.firebasestorage.app',
+  /// Shared live TelU Carwash (`telucarwash-d3945`) Android Firebase options.
+  static const FirebaseOptions _teluCarwashAndroid = FirebaseOptions(
+    apiKey: 'AIzaSyCSCdPcVQYd8SntiekymzCafSI1_F2qwms',
+    appId: '1:283179803016:android:76b0647e90130f1596da3d',
+    messagingSenderId: '283179803016',
+    projectId: 'telucarwash-d3945',
+    storageBucket: 'telucarwash-d3945.firebasestorage.app',
   );
 
-  /// Production (`clearwash-pos-prod`) Firebase stub until `flutterfire configure`.
-  static const FirebaseOptions prod = FirebaseOptions(
-    apiKey: 'AIzaSyDummyKeyForProductionBuildOnly000000',
-    appId: '1:987654321000:android:0000000000000000000000',
-    messagingSenderId: '987654321000',
-    projectId: 'clearwash-pos-prod',
-    storageBucket: 'clearwash-pos-prod.firebasestorage.app',
-  );
+  /// Development Android Firebase configuration (`telucarwash-d3945`).
+  static const FirebaseOptions dev = _teluCarwashAndroid;
+
+  /// Production Android Firebase configuration (`telucarwash-d3945`).
+  static const FirebaseOptions prod = _teluCarwashAndroid;
 }

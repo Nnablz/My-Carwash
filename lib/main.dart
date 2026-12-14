@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart'
     show FirebaseFirestore, Settings;
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firebase_core/firebase_core.dart' show Firebase;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -11,8 +12,9 @@ import 'firebase/firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'theme/clearwash_theme.dart';
 
-/// Bootstrap entrypoint initializing Firebase for the active [AppEnvironment]
-/// when live credentials exist, falling back cleanly to demo mode otherwise.
+/// Bootstrap entrypoint initializing Firebase Auth (anonymous) and Cloud
+/// Firestore for TelU Carwash POS (`telucarwash-d3945`), falling back safely
+/// to local storage when offline or on non-Android platforms.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -45,13 +47,16 @@ Future<bool> _bootstrapFirebase(AppEnvironment appEnv) async {
     FirebaseFirestore.instance.settings = const Settings(
       persistenceEnabled: true,
     );
+    if (FirebaseAuth.instance.currentUser == null) {
+      await FirebaseAuth.instance.signInAnonymously();
+    }
     return true;
   } catch (_) {
     return false;
   }
 }
 
-/// Root widget for the ClearWash POS application.
+/// Root widget for the TelU Carwash POS application.
 class ClearWashApp extends StatelessWidget {
   const ClearWashApp({super.key});
 
@@ -65,7 +70,7 @@ class ClearWashApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'ClearWash POS',
+      title: 'TelU Carwash POS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

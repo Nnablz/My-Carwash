@@ -1,89 +1,38 @@
-# ClearWash POS — Firebase Setup & Environment Guide
+# TelU Carwash POS — Firebase Setup & Environment Guide
 
-This directory holds the Cloud Firestore schema, security rules, composite indexes, and project alias templates for **ClearWash POS** across **dev** and **prod** environments.
+This directory holds the Cloud Firestore schema, security rules, and composite indexes for **TelU Carwash POS** connected to Firebase project **`telucarwash-d3945`**.
 
 ---
 
-## 1. Firebase Environments (`dev` & `prod`)
+## 1. Active Firebase Project (`telucarwash-d3945`)
 
 | Alias | Firebase Project ID | Compile-time Flag | Purpose |
 | :--- | :--- | :--- | :--- |
-| `dev` (default) | `clearwash-pos-dev` | `--dart-define=APP_ENV=dev` | Local QA, emulator/staging testing, demo terminals |
-| `prod` | `clearwash-pos-prod` | `--dart-define=APP_ENV=prod` | Live outlet POS handhelds and production Firestore |
+| `dev` (default) | `telucarwash-d3945` | `--dart-define=APP_ENV=dev` | Active TelU Carwash Firestore & Auth backend |
+| `prod` | `telucarwash-d3945` | `--dart-define=APP_ENV=prod` | Production POS builds targeting TelU Carwash |
 
-In Dart, [`AppEnvironment.fromDefine()`](../lib/firebase/firebase_options.dart) reads `APP_ENV` (defaulting to `'dev'`) and [`DefaultFirebaseOptions.currentPlatform`](../lib/firebase/firebase_options.dart) resolves `DefaultFirebaseOptions.dev` or `DefaultFirebaseOptions.prod`.
-
-> **Offline Fallback Safety:** Until live `flutterfire configure` credentials replace the `AIzaSyDummyKey...` stubs in `lib/firebase/firebase_options.dart`, `main.dart` automatically runs ClearWash POS on `InMemoryCarwashRepository` so the app never fails to boot offline.
-
----
-
-## 2. Project Alias Setup (Firebase CLI)
-
-1. Copy `.firebaserc.example` to `.firebaserc` at the repository root (or inside `firebase/` alongside your `firebase.json`):
-   ```bash
-   cp firebase/.firebaserc.example .firebaserc
-   ```
-2. Authenticate and select an environment alias:
-   ```bash
-   firebase login
-   firebase use dev    # targets clearwash-pos-dev
-   # or:
-   firebase use prod   # targets clearwash-pos-prod
-   ```
-3. Ensure `firebase.json` points Firestore to the files in `firebase/`:
-   ```json
-   {
-     "firestore": {
-       "rules": "firebase/firestore.rules",
-       "indexes": "firebase/firestore.indexes.json"
-     }
-   }
-   ```
+- Firestore `(default)` database region: **`asia-southeast2`** (Jakarta)
+- Authentication: **Anonymous Auth** automatically initializes in `_bootstrapFirebase` (`lib/main.dart`) so every POS terminal satisfies `request.auth != null` security rules with zero login friction.
+- Offline fallback safety: If Firebase initialization fails on unsupported targets or missing configuration, `main.dart` falls back safely to `InMemoryCarwashRepository`.
 
 ---
 
-## 3. Deploying Firestore Rules & Indexes
+## 2. Deploying Rules & Indexes
 
-Deploy rules and composite indexes to **dev** first, verify queries, then promote to **prod**:
+From the repository root (where `firebase.json` and `.firebaserc` live):
 
 ```bash
-# Deploy both rules and composite indexes to dev
-firebase deploy --only firestore:rules,firestore:indexes --project dev
-
-# Deploy rules only
-firebase deploy --only firestore:rules --project prod
-
-# Deploy composite indexes only
-firebase deploy --only firestore:indexes --project prod
+firebase deploy --only firestore:rules,firestore:indexes --project telucarwash-d3945
 ```
 
-Verify active index build status in Firebase Console (`Firestore Database -> Indexes`) before rolling out production POS builds.
+Verify active index build status in [Firebase Console](https://console.firebase.google.com/project/telucarwash-d3945/overview).
 
 ---
 
-## 4. Generating Live Android Credentials (`FlutterFire CLI`)
+## 3. Regenerating Android Credentials (`FlutterFire CLI`)
 
-When provisioning real Firebase projects, run `flutterfire configure` separately per environment and populate `DefaultFirebaseOptions.dev` and `DefaultFirebaseOptions.prod` in `lib/firebase/firebase_options.dart`:
-
-```bash
-flutterfire configure --project=clearwash-pos-dev --platforms=android
-flutterfire configure --project=clearwash-pos-prod --platforms=android
-```
-
-Keep `AIzaSyDummyKey...` stubs only for unconfigured environments so `main.dart` continues to guard against unconfigured builds.
-
----
-
-## 5. Switching `APP_ENV=dev|prod` in Flutter
+If you ever add additional platforms or regenerate keys:
 
 ```bash
-# Run development build (default)
-flutter run --dart-define=APP_ENV=dev
-
-# Run production build
-flutter run --dart-define=APP_ENV=prod
-
-# Build release APK / App Bundle for production outlet terminals
-flutter build apk --release --dart-define=APP_ENV=prod
-flutter build appbundle --release --dart-define=APP_ENV=prod
+flutterfire configure --project=telucarwash-d3945 --platforms=android
 ```

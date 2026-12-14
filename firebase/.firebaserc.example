@@ -1,7 +1,7 @@
 {
   "projects": {
-    "default": "clearwash-pos-dev",
-    "dev": "clearwash-pos-dev",
-    "prod": "clearwash-pos-prod"
+    "default": "telucarwash-d3945",
+    "dev": "telucarwash-d3945",
+    "prod": "telucarwash-d3945"
   }
 }

@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseFirestore;
 import '../models/carwash_order.dart';
 import '../models/vehicle_catalog.dart';
 
-/// O(1) lookup contract for ClearWash wash packages, vehicle brands, and models.
+/// O(1) lookup contract for TelU Carwash packages, vehicle brands, and models.
 abstract interface class CatalogRepository {
   WashPackage? getPackageById(String packageId);
   WashPackage getPackageByVehicle(VehicleType type, VehicleSize size);
@@ -39,7 +39,7 @@ class MapCatalogRepository implements CatalogRepository {
     );
   }
 
-  static const String defaultOutletId = 'clearwash-main';
+  static const String defaultOutletId = 'telucarwash-main';
   static const String fallbackBrandLabel = 'Lainnya';
 
   late Map<String, WashPackage> _packagesById;

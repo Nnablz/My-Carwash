@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "telucarwash-d3945",
+    "dev": "telucarwash-d3945",
+    "prod": "telucarwash-d3945"
+  },
+  "targets": {},
+  "etags": {}
+}
