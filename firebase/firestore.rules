@@ -29,6 +29,15 @@ service cloud.firestore {
             && data.lastQueueDateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')))
         && (!data.keys().hasAny(['lastQueueSeq'])
           || (data.lastQueueSeq is int && data.lastQueueSeq >= 0))
+        && (!data.keys().hasAny(['qrisConfig'])
+          || data.qrisConfig == null
+          || (data.qrisConfig is map
+            && data.qrisConfig.mode in [
+              'defaultGenerated',
+              'emvcoDynamic',
+              'customStatic',
+              'uploadedImage'
+            ]))
         && (!data.keys().hasAny(['updatedAt'])
           || isNullableTimestamp(data.updatedAt));
     }

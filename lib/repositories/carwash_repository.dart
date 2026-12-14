@@ -10,6 +10,7 @@ import 'package:cloud_firestore/cloud_firestore.dart'
         Transaction;
 
 import '../models/carwash_order.dart';
+import '../models/qris_config.dart';
 import '../models/shift_summary.dart';
 import '../models/wash_bay.dart';
 
@@ -18,6 +19,7 @@ abstract interface class CarwashRepository {
   Stream<List<CarwashOrder>> watchTodayOrders();
   Stream<List<WashBay>> watchBays();
   Stream<ShiftSession> watchActiveShift();
+  Stream<QrisConfig> watchQrisConfig();
 
   Future<CarwashOrder> createOrder({
     required VehicleType vehicleType,
@@ -61,6 +63,8 @@ abstract interface class CarwashRepository {
   });
 
   Future<void> reopenDemoShift();
+
+  Future<void> saveQrisConfig(QrisConfig config);
 }
 
 const String _defaultOutletId = 'telucarwash-main';
@@ -363,6 +367,22 @@ class FirestoreCarwashRepository implements CarwashRepository {
           final doc = snapshot.docs.first;
           return ShiftSession.fromFirestore(doc.id, doc.data());
         });
+  }
+
+  @override
+  Stream<QrisConfig> watchQrisConfig() {
+    return _outletDoc.snapshots().map((snapshot) {
+      final rawConfig = snapshot.data()?['qrisConfig'];
+      if (rawConfig is Map<String, dynamic>) {
+        return QrisConfig.fromFirestore(rawConfig);
+      }
+      if (rawConfig is Map) {
+        return QrisConfig.fromFirestore(
+          Map<String, dynamic>.from(rawConfig),
+        );
+      }
+      return const QrisConfig.defaultConfig();
+    });
   }
 
   Future<String> _resolveOrProvisionActiveShiftId() async {
@@ -776,6 +796,25 @@ class FirestoreCarwashRepository implements CarwashRepository {
     final ref = _shiftsCol.doc('shift_${toDateKey(now)}_1');
     await ref.set(_createFreshShift(id: ref.id, openedAt: now).toFirestore());
   }
+
+  @override
+  Future<void> saveQrisConfig(QrisConfig config) async {
+    final now = DateTime.now();
+    final stamped = config.copyWith(updatedAt: config.updatedAt ?? now);
+    await _firestore.runTransaction((transaction) async {
+      final outletSnap = await transaction.get(_outletDoc);
+      final data = outletSnap.data() ?? const <String, dynamic>{};
+      final outletName = (data['name'] as String?) ?? _defaultOutletName;
+      final activeBays = (data['activeBays'] as num?)?.toInt() ?? 4;
+
+      transaction.set(_outletDoc, <String, Object?>{
+        'name': outletName,
+        'activeBays': activeBays,
+        'qrisConfig': stamped.toFirestore(),
+        'updatedAt': Timestamp.fromDate(now),
+      }, SetOptions(merge: true));
+    });
+  }
 }
 
 /// In-memory [CarwashRepository] for offline operation and automated tests.
@@ -799,10 +838,12 @@ class InMemoryCarwashRepository implements CarwashRepository {
   final _ordersController = StreamController<List<CarwashOrder>>.broadcast();
   final _baysController = StreamController<List<WashBay>>.broadcast();
   final _shiftController = StreamController<ShiftSession>.broadcast();
+  final _qrisController = StreamController<QrisConfig>.broadcast();
 
   final List<CarwashOrder> _orders = <CarwashOrder>[];
   final List<WashBay> _bays = <WashBay>[];
   late ShiftSession _activeShift;
+  QrisConfig _qrisConfig = const QrisConfig.defaultConfig();
   int _dailySeq = 0;
   int _shiftSeq = 1;
   bool _disposed = false;
@@ -1102,6 +1143,12 @@ class InMemoryCarwashRepository implements CarwashRepository {
     }
   }
 
+  void _emitQris() {
+    if (!_disposed && !_qrisController.isClosed) {
+      _qrisController.add(_qrisConfig);
+    }
+  }
+
   Stream<T> _watchStream<T>(T Function() snapshot, Stream<T> broadcast) {
     return Stream.multi((controller) {
       controller.add(snapshot());
@@ -1129,6 +1176,10 @@ class InMemoryCarwashRepository implements CarwashRepository {
   @override
   Stream<ShiftSession> watchActiveShift() =>
       _watchStream(() => _activeShift, _shiftController.stream);
+
+  @override
+  Stream<QrisConfig> watchQrisConfig() =>
+      _watchStream(() => _qrisConfig, _qrisController.stream);
 
   @override
   Future<CarwashOrder> createOrder({
@@ -1448,6 +1499,12 @@ class InMemoryCarwashRepository implements CarwashRepository {
     _emitShift();
   }
 
+  @override
+  Future<void> saveQrisConfig(QrisConfig config) async {
+    _qrisConfig = config.copyWith(updatedAt: config.updatedAt ?? _clock());
+    _emitQris();
+  }
+
   /// Releases broadcast stream controllers when the repository is discarded.
   void dispose() {
     if (_disposed) {
@@ -1457,5 +1514,6 @@ class InMemoryCarwashRepository implements CarwashRepository {
     _ordersController.close();
     _baysController.close();
     _shiftController.close();
+    _qrisController.close();
   }
 }
