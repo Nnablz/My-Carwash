@@ -1,5 +1,5 @@
 name: protein
-description: "ClearWash - Carwash Mobile POS & Queue Management System"
+description: "TelU Carwash - Mobile POS & Queue Management System"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -23,3 +23,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/telu_carwash_logo.png

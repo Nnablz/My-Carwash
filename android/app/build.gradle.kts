@@ -53,9 +53,9 @@ val appEnv = (
     ).trim().lowercase()
 
 val resolvedAppName = when (appEnv) {
-    "prod", "production" -> "ClearWash POS"
-    "staging" -> "ClearWash POS (Staging)"
-    else -> "ClearWash POS (Dev)"
+    "prod", "production" -> "TelU Carwash"
+    "staging" -> "TelU Carwash (Staging)"
+    else -> "TelU Carwash (Dev)"
 }
 
 android {
