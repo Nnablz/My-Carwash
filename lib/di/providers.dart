@@ -5,15 +5,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../firebase/firebase_options.dart';
 import '../models/carwash_order.dart';
+import '../models/qris_config.dart';
 import '../models/shift_summary.dart';
 import '../models/wash_bay.dart';
 import '../repositories/carwash_repository.dart';
 import '../repositories/catalog_repository.dart';
 import '../services/export_service.dart';
+import '../services/qris_service.dart';
 import '../services/receipt_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -69,6 +72,19 @@ final receiptServiceProvider = Provider<ReceiptService>(
   (ref) => const ThermalReceiptService(),
 );
 
+/// Pure-Dart QRIS parser, dynamic converter, and image decoder service.
+final qrisServiceProvider = Provider<QrisService>(
+  (ref) => const QrisService(),
+);
+
+/// Callback picking or capturing an existing QR image from Gallery or Camera.
+typedef QrImagePicker = Future<PickedQrImage?> Function(ImageSource source);
+
+/// Active QR image picker provider (overridable in tests).
+final qrisImagePickerProvider = Provider<QrImagePicker>(
+  (ref) => pickQrImageWithImagePicker,
+);
+
 /// CSV shift transaction & audit export service storing files in app documents.
 final exportServiceProvider = Provider<ExportService>(
   (ref) => CsvExportService(
@@ -100,6 +116,11 @@ final baysProvider = StreamProvider<List<WashBay>>(
 /// Real-time stream of the active cashier shift session.
 final activeShiftProvider = StreamProvider<ShiftSession>(
   (ref) => ref.watch(carwashRepositoryProvider).watchActiveShift(),
+);
+
+/// Real-time stream of the active outlet's digital QRIS configuration.
+final qrisConfigProvider = StreamProvider<QrisConfig>(
+  (ref) => ref.watch(carwashRepositoryProvider).watchQrisConfig(),
 );
 
 /// Real-time shift summary report aggregating active shift metadata and today's orders.
